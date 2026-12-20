@@ -363,7 +363,7 @@ abstract class WhatsUpAdmin {
       child: Icon(
         gelesen ? Icons.done_all : Icons.done,
         size: 15,
-        color: gelesen ? const Color(0xFF62D48F) : const Color(0xFF9AA1B0),
+        color: gelesen ? const Color(0xFF6D8BFF) : const Color(0xFF9AA1B0),
       ),
     );
   }

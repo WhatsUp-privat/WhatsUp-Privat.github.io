@@ -1451,3 +1451,19 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     _m.write_text(_t)
 print("Haken in der Chatliste.")
+
+# 62: Ungelesen-Zahl immer als blaue Blase mit Zahl, Uhrzeit blau bei neuen Nachrichten (Pat-Wunsch)
+_u = "lib/pages/chat_list/unread_bubble.dart"
+ersetze(_u,
+        "        color: room.highlightCount > 0\n            ? theme.colorScheme.error\n            : hasNotifications ||",
+        "        color: true\n            ? const Color(0xFF6D8BFF)\n            : hasNotifications ||")
+ersetze(_u,
+        "                color: room.highlightCount > 0\n                    ? theme.colorScheme.onError\n                    : hasNotifications",
+        "                color: true\n                    ? const Color(0xFFFFFFFF)\n                    : hasNotifications")
+ersetze(_u,
+        "      child: hasNotifications || room.markedUnread\n",
+        "      child: hasNotifications\n")
+ersetze("lib/pages/chat_list/chat_list_item.dart",
+        "                          color: room.highlightCount >= 1\n                              ? theme.colorScheme.error\n                              : room.hasNewMessages\n                              ? theme.colorScheme.primary\n                              : null,",
+        "                          color: room.hasNewMessages || hasNotifications\n                              ? const Color(0xFF6D8BFF)\n                              : null,")
+print("Blaue Ungelesen-Blase und Uhrzeit.")
