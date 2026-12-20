@@ -453,3 +453,23 @@ ersetze(fs, "import 'package:flutter/widgets.dart';\n",
 ersetze(fs, "  bool allowMultiple = false,\n}) async {\n",
         "  bool allowMultiple = false,\n}) async {\n  if (kIsWeb) return whatsupPickFiles(type, allowMultiple);\n")
 print("Dateiauswahl fuer iPhone repariert.")
+
+# 22) Neuer Chat: einfacher Name ("isa_mo" oder "@isa_mo") findet die Person auf unserem Server
+ersetze(
+    "lib/pages/new_private_chat/new_private_chat.dart",
+    "    final profiles = result.results;\n",
+    "    final profiles = result.results;\n"
+    "    final whatsupName = searchTerm.trim().toLowerCase().replaceFirst('@', '');\n"
+    "    final whatsupDomain = Matrix.of(context).client.userID?.split(':').last;\n"
+    "    if (whatsupDomain != null &&\n"
+    "        RegExp(r'^[a-z0-9._=\\-/]+$').hasMatch(whatsupName)) {\n"
+    "      final whatsupId = '@$whatsupName:$whatsupDomain';\n"
+    "      if (!profiles.any((p) => p.userId == whatsupId)) {\n"
+    "        try {\n"
+    "          final p = await Matrix.of(context).client.getUserProfile(whatsupId);\n"
+    "          profiles.insert(0, Profile(userId: whatsupId, displayName: p.displayname, avatarUrl: p.avatarUrl));\n"
+    "        } catch (_) {}\n"
+    "      }\n"
+    "    }\n",
+)
+print("Personen-Suche per einfachem Namen eingesetzt.")
