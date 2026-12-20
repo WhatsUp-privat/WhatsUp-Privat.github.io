@@ -1,5 +1,13 @@
 {
-  "version": 1,
-  "text": "Neue Version von WhatsUp ist da.",
-  "neu": []
+  "version": 2,
+  "text": "Neue Version von WhatsUp ist da:",
+  "neu": [
+    "Anrufe: Telefon-Knopf oben im Chat",
+    "Selbstlöschende Nachrichten (Chat-Name antippen)",
+    "Fotos und Videos ins Album sichern, Versand in HD",
+    "Hell oder Dunkel und neue Hintergründe (Einstellungen › Style)",
+    "Face ID-Sperre (Einstellungen › Sicherheit)",
+    "Benachrichtigung zeigt, wer schreibt",
+    "Einladen über WhatsApp, Nachrichten oder Mail"
+  ]
 }
