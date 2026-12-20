@@ -54,8 +54,37 @@ ersetze(
 ersetze(
     "lib/config/themes.dart",
     r"final colorScheme = ColorScheme\.fromSeed\(.*?\);",
-    """brightness = Brightness.dark;
-    final colorScheme = ColorScheme.fromSeed(
+    """final colorScheme = brightness == Brightness.light
+        ? ColorScheme.fromSeed(
+            brightness: Brightness.light,
+            seedColor: const Color(0xFF3F5BD8),
+            dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+          ).copyWith(
+            primary: const Color(0xFF3F5BD8),
+            onPrimary: const Color(0xFFFFFFFF),
+            primaryContainer: const Color(0xFFDCE3FF),
+            onPrimaryContainer: const Color(0xFF14204A),
+            secondary: const Color(0xFFA8771F),
+            onSecondary: const Color(0xFFFFFFFF),
+            secondaryContainer: const Color(0xFFE4E9FA),
+            onSecondaryContainer: const Color(0xFF14204A),
+            tertiary: const Color(0xFF2E9E5E),
+            onTertiary: const Color(0xFFFFFFFF),
+            tertiaryContainer: const Color(0xFFEDEFF4),
+            onTertiaryContainer: const Color(0xFF14161B),
+            error: const Color(0xFFC93C4A),
+            surface: const Color(0xFFF3F4F7),
+            onSurface: const Color(0xFF14161B),
+            onSurfaceVariant: const Color(0xFF5E6472),
+            surfaceContainerLowest: const Color(0xFFFFFFFF),
+            surfaceContainerLow: const Color(0xFFF8F9FB),
+            surfaceContainer: const Color(0xFFFFFFFF),
+            surfaceContainerHigh: const Color(0xFFE9ECF3),
+            surfaceContainerHighest: const Color(0xFFE0E4EC),
+            outline: const Color(0xFFB5BAC6),
+            outlineVariant: const Color(0xFFDDE0E7),
+          )
+        : ColorScheme.fromSeed(
       brightness: Brightness.dark,
       seedColor: const Color(0xFF6D8BFF),
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
@@ -142,15 +171,17 @@ ersetze(
         padding: const EdgeInsets.only(top: 1.5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppConfig.borderRadius),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            stops: [0, 0.22],
-            colors: [Color(0xD9D9A650), Color(0xFF17191E)],
+            stops: const [0, 0.22],
+            colors: [const Color(0xD9D9A650), theme.colorScheme.surfaceContainer],
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x73000000),
+              color: theme.brightness == Brightness.dark
+                  ? const Color(0x73000000)
+                  : const Color(0x1F000000),
               blurRadius: 24,
               offset: Offset(0, 10),
             ),
@@ -607,20 +638,26 @@ class StartChatFab extends StatelessWidget {
       tag: 'start_chat_fab',
       child: Container(
         padding: const EdgeInsets.only(top: 1.5),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           borderRadius: radius,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            stops: [0, 0.35],
-            colors: [Color(0xD9D9A650), Color(0xFF17191E)],
+            stops: const [0, 0.35],
+            colors: [const Color(0xD9D9A650), Theme.of(context).colorScheme.surfaceContainer],
           ),
           boxShadow: [
-            BoxShadow(color: Color(0x73000000), blurRadius: 16, offset: Offset(0, 6)),
+            BoxShadow(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0x73000000)
+                  : const Color(0x1F000000),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
           ],
         ),
         child: Material(
-          color: const Color(0xFF17191E),
+          color: Theme.of(context).colorScheme.surfaceContainer,
           borderRadius: radius,
           clipBehavior: Clip.hardEdge,
           child: Ink(
@@ -640,7 +677,7 @@ class StartChatFab extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.edit_square, size: 19, color: Color(0xFFD9A650)),
+                      Icon(Icons.edit_square, size: 19, color: Theme.of(context).colorScheme.secondary),
                       AnimatedSize(
                         alignment: Alignment.centerLeft,
                         duration: FluffyThemes.animationDuration,
@@ -650,11 +687,11 @@ class StartChatFab extends StatelessWidget {
                                 padding: const EdgeInsets.only(left: 8),
                                 child: Text(
                                   L10n.of(context).newChat,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: 'Nunito',
                                     fontWeight: FontWeight.w800,
                                     fontSize: 14,
-                                    color: Color(0xFFF1F3F8),
+                                    color: Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                               )
@@ -853,15 +890,16 @@ _t = _t.replace("import 'package:file_picker/file_picker.dart';\n", "import 'pac
 _m.write_text(_t)
 print("Selbstloeschen, Album-Speichern und HD eingesetzt.")
 
-# 35) Stil-Seite: Hell/Dunkel und Farbkreise ausblenden (WhatsUp hat ein festes Design)
+# 35) Stil-Seite: Farbkreise ausblenden (feste WhatsUp-Farben), Hell/Dunkel bleibt
 _v = "lib/pages/settings_style/settings_style_view.dart"
 ersetze(_v,
-        "            Padding(\n              padding: const EdgeInsets.all(12.0),\n              child: SegmentedButton<ThemeMode>(\n",
+        "            Divider(color: theme.dividerColor),\n            ListTile(\n              title: Text(\n                L10n.of(context).setColorTheme,\n",
         "            if (WhatsUpAdmin.showOriginal) ...[\n"
-        "            Padding(\n              padding: const EdgeInsets.all(12.0),\n              child: SegmentedButton<ThemeMode>(\n")
+        "            Divider(color: theme.dividerColor),\n            ListTile(\n              title: Text(\n                L10n.of(context).setColorTheme,\n")
 ersetze(_v,
         "            Divider(color: theme.dividerColor),\n            ListTile(\n              title: Text(\n                L10n.of(context).messagesStyle,\n",
         "            ],\n"
+        "            Divider(color: theme.dividerColor),\n"
         "            ListTile(\n              title: Text(\n                L10n.of(context).messagesStyle,\n")
 _m = src / _v
 _t = _m.read_text()
@@ -869,3 +907,90 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     _m.write_text(_t)
 print("Stil-Seite vereinfacht.")
+
+# 36) Standard ist Dunkel (nicht Handy-Einstellung), Hell waehlbar unter "Ändere Deinen Style"
+ersetze("lib/widgets/theme_builder.dart",
+        "  ThemeMode get themeMode => _themeMode ?? ThemeMode.system;\n",
+        "  ThemeMode get themeMode => _themeMode ?? ThemeMode.dark;\n")
+print("Helles Design verfuegbar.")
+
+# 37) Hintergrund: Auswahl aus WhatsUp-Bildern oder eigenes Foto
+_w = "lib/pages/settings_style/settings_style.dart"
+ersetze(_w,
+        "    final picked = await selectFiles(context, type: FileType.image);\n"
+        "    final pickedFile = picked.firstOrNull;\n"
+        "    if (pickedFile == null) return;\n"
+        "    if (!mounted) return;\n",
+        "    final wahl = await showModalBottomSheet<int>(\n"
+        "      context: context,\n"
+        "      isScrollControlled: true,\n"
+        "      builder: (c) => SafeArea(\n"
+        "        child: SizedBox(\n"
+        "          height: MediaQuery.of(c).size.height * 0.75,\n"
+        "          child: Column(\n"
+        "            children: [\n"
+        "              const ListTile(\n"
+        "                title: Text('Hintergrund wählen', style: TextStyle(fontWeight: FontWeight.bold)),\n"
+        "              ),\n"
+        "              ListTile(\n"
+        "                leading: const Icon(Icons.photo_library_outlined),\n"
+        "                title: const Text('Eigenes Foto auswählen'),\n"
+        "                onTap: () => Navigator.of(c).pop(0),\n"
+        "              ),\n"
+        "              Expanded(\n"
+        "                child: GridView.builder(\n"
+        "                  padding: const EdgeInsets.all(12),\n"
+        "                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(\n"
+        "                    crossAxisCount: 3,\n"
+        "                    childAspectRatio: 9 / 16,\n"
+        "                    mainAxisSpacing: 10,\n"
+        "                    crossAxisSpacing: 10,\n"
+        "                  ),\n"
+        "                  itemCount: whatsupHintergruende,\n"
+        "                  itemBuilder: (c2, i) => InkWell(\n"
+        "                    borderRadius: BorderRadius.circular(14),\n"
+        "                    onTap: () => Navigator.of(c).pop(i + 1),\n"
+        "                    child: ClipRRect(\n"
+        "                      borderRadius: BorderRadius.circular(14),\n"
+        "                      child: Image.network(\n"
+        "                        '/hintergruende/${i + 1}-klein.jpg',\n"
+        "                        fit: BoxFit.cover,\n"
+        "                      ),\n"
+        "                    ),\n"
+        "                  ),\n"
+        "                ),\n"
+        "              ),\n"
+        "            ],\n"
+        "          ),\n"
+        "        ),\n"
+        "      ),\n"
+        "    );\n"
+        "    if (wahl == null || !mounted) return;\n"
+        "    if (wahl > 0) {\n"
+        "      await showFutureLoadingDialog(\n"
+        "        context: context,\n"
+        "        future: () async {\n"
+        "          final r = await client.httpClient.get(\n"
+        "            Uri.base.resolve('/hintergruende/$wahl.jpg'),\n"
+        "          );\n"
+        "          final url = await client.uploadContent(\n"
+        "            r.bodyBytes,\n"
+        "            filename: 'hintergrund-$wahl.jpg',\n"
+        "            contentType: 'image/jpeg',\n"
+        "          );\n"
+        "          await client.updateApplicationAccountConfig(\n"
+        "            ApplicationAccountConfig(wallpaperUrl: url),\n"
+        "          );\n"
+        "        },\n"
+        "      );\n"
+        "      return;\n"
+        "    }\n"
+        "    final picked = await selectFiles(context, type: FileType.image);\n"
+        "    final pickedFile = picked.firstOrNull;\n"
+        "    if (pickedFile == null) return;\n"
+        "    if (!mounted) return;\n")
+_m = src / _w
+_m.write_text(_m.read_text() + "\n// Anzahl der mitgelieferten WhatsUp-Hintergruende (/hintergruende/N.jpg)\nconst int whatsupHintergruende = __ANZAHL__;\n")
+_anz = len(list((pathlib.Path(__file__).resolve().parent.parent / "hintergruende").glob("*-klein.jpg")))
+_m.write_text(_m.read_text().replace("__ANZAHL__", str(_anz)))
+print(f"Hintergrund-Auswahl mit {_anz} Bildern eingesetzt.")

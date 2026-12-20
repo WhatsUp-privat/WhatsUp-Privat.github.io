@@ -65,6 +65,7 @@ jobs:
           cp -r branding/* site/branding/
           cp einladung/index.html site/einladung/index.html
           mkdir -p site/hilfe; cp hilfe/index.html site/hilfe/index.html
+          mkdir -p site/hintergruende; cp hintergruende/*.jpg site/hintergruende/
           cp server/update.sh site/u
           cp server/push-only/install.sh site/p
           mkdir -p site/push; cp push/sw.js push/whatsup-push.js push/whatsup-update.js site/push/; cp release.json site/release.json
