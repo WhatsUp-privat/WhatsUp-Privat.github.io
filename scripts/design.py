@@ -1066,3 +1066,10 @@ ersetze("lib/pages/chat_details/chat_details_view.dart",
         "                        if (room.isDirectChat) WhatsUpNamen.tile(context, room),\n"
         "                        WhatsUpVerschwinden.tile(context, room),\n")
 print(f"Eigene Kontaktnamen eingesetzt ({_n} Dateien).")
+
+# 40) Stil-Seite: Platz unter dem letzten Regler (sonst greift die iPhone-Wischleiste)
+ersetze("lib/pages/settings_style/settings_style_view.dart",
+        "              onChanged: controller.changeFontSizeFactor,\n            ),\n          ],\n",
+        "              onChanged: controller.changeFontSizeFactor,\n            ),\n"
+        "            const SizedBox(height: 120),\n          ],\n")
+print("Abstand unter Reglern eingesetzt.")
