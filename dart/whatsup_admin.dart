@@ -1,10 +1,101 @@
-// WhatsUp: technische Einstellungen nur fuer den Admin anzeigen.
+// WhatsUp: technische Ansichten nur im Admin-Modus (mit PIN) anzeigen.
+// Hinweis: Das ist eine Sichtsperre fuer die Oberflaeche, kein Sicherheitsmerkmal.
 import 'package:fluffychat/widgets/matrix.dart';
-import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:universal_html/html.dart' as html;
 
 abstract class WhatsUpAdmin {
   static const Set<String> admins = {'@patmo:5-222-12-174.sslip.io'};
+  static const bool showOriginal = false;
+  static final ValueNotifier<bool> mode = ValueNotifier(false);
+  static const String _pinKey = 'whatsup_admin_pin';
 
+  /// Konto ist Admin (sieht die einfachen Schalter).
   static bool isAdmin(BuildContext context) =>
       admins.contains(Matrix.of(context).client.userID);
+
+  /// Admin hat den Admin-Modus mit PIN entsperrt (sieht Technik).
+  static bool isAdminMode(BuildContext context) =>
+      isAdmin(context) && mode.value;
+
+  static Widget settingsTile(BuildContext context) {
+    if (!isAdmin(context)) return const SizedBox.shrink();
+    return ValueListenableBuilder<bool>(
+      valueListenable: mode,
+      builder: (context, on, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SwitchListTile.adaptive(
+            secondary: const Icon(Icons.admin_panel_settings_outlined),
+            title: const Text('Admin-Modus'),
+            subtitle: Text(
+              on ? 'Technische Ansichten sind sichtbar' : 'Mit PIN entsperren',
+            ),
+            value: on,
+            onChanged: (v) async {
+              if (!v) {
+                mode.value = false;
+                return;
+              }
+              final ok = await _askPin(context);
+              if (ok) {
+                mode.value = true;
+              } else if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Falsche PIN')),
+                );
+              }
+            },
+          ),
+          if (on)
+            ListTile(
+              leading: const Icon(Icons.dns_outlined),
+              title: const Text('Server-Infos'),
+              onTap: () => context.go('/rooms/settings/homeserver'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  static Future<bool> _askPin(BuildContext context) async {
+    final stored = html.window.localStorage[_pinKey];
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(
+          stored == null ? 'Admin-PIN festlegen' : 'Admin-PIN eingeben',
+        ),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            hintText: stored == null ? 'Mindestens 4 Ziffern' : 'PIN',
+          ),
+          onSubmitted: (_) => Navigator.of(c).pop(true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Abbrechen'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    final pin = ctrl.text.trim();
+    if (ok != true || pin.length < 4) return false;
+    if (stored == null) {
+      html.window.localStorage[_pinKey] = pin;
+      return true;
+    }
+    return stored == pin;
+  }
 }
