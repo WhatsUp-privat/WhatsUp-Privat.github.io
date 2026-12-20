@@ -297,3 +297,28 @@ ersetze(
     "                          const SizedBox(height: 36),\n",
 )
 print("Home-Bildschirm-Hinweis eingesetzt.")
+
+# 11) "Freunde einladen": eigener deutscher Text mit WhatsUp-Einladungslink statt matrix.to
+ersetze(
+    "lib/utils/fluffy_share.dart",
+    "    await FluffyShare.share(\n      l10n.inviteText(\n        ownProfile.displayName ?? client.userID!,\n        'https://matrix.to/#/${client.userID}?client=im.fluffychat',\n      ),\n      context,\n    );\n",
+    "    final whatsupName = ownProfile.displayName ?? client.userID!;\n"
+    "    final whatsupCode = WhatsUpAdmin.isAdmin(context)\n"
+    "        ? await WhatsUpAdmin.inviteCode(context)\n"
+    "        : null;\n"
+    "    if (!context.mounted) return;\n"
+    "    final whatsupText = whatsupCode != null\n"
+    "        ? '$whatsupName lädt dich zu WhatsUp ein, dem privaten, verschlüsselten Messenger.\\n\\n'\n"
+    "            '1. Öffne diesen Link und lege dein Konto an:\\n'\n"
+    "            'https://whatsup-privat.github.io/einladung/?code=$whatsupCode\\n\\n'\n"
+    "            '2. Melde dich in der App an und schreib mir: ${client.userID}'\n"
+    "        : '$whatsupName möchte mit dir auf WhatsUp schreiben.\\n\\n'\n"
+    "            'Für ein Konto brauchst du einen Einladungslink. Meine Adresse in WhatsUp: ${client.userID}';\n"
+    "    await FluffyShare.share(whatsupText, context);\n"
+)
+ersetze(
+    "lib/utils/fluffy_share.dart",
+    "import '../widgets/matrix.dart';\n",
+    "import '../widgets/matrix.dart';\nimport 'whatsup_admin.dart';\n",
+)
+print("Einladungstext ersetzt.")

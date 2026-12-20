@@ -77,6 +77,43 @@ abstract class WhatsUpAdmin {
     );
   }
 
+  /// Einladungscode: nur auf Pats Geraet gespeichert, nie im Code.
+  static Future<String?> inviteCode(BuildContext context) async {
+    const key = 'whatsup_invite_code';
+    final stored = html.window.localStorage[key];
+    if (stored != null && stored.isNotEmpty) return stored;
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Einladungscode'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: const InputDecoration(
+            hintText: 'Code einmalig eingeben',
+          ),
+          onSubmitted: (_) => Navigator.of(c).pop(true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('Abbrechen'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+    final code = ctrl.text.trim();
+    if (ok != true || code.isEmpty) return null;
+    html.window.localStorage[key] = code;
+    return code;
+  }
+
   static Future<bool> _askPin(BuildContext context) async {
     final stored = html.window.localStorage[_pinKey];
     final ctrl = TextEditingController();
