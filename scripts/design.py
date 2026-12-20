@@ -206,7 +206,8 @@ ersetze(
     "        Matrix.of(context).backgroundPush?.setupPush(context);\n"
     "        WhatsUpPush.start(Matrix.of(context).client);\n"
     "        WhatsUpAdmin.joinDirectory(Matrix.of(context).client);\n"
-    "        WhatsUpAdmin.openChatFromLink(context);\n",
+    "        WhatsUpAdmin.openChatFromLink(context);\n"
+    "        WhatsUpAdmin.applyPresence(Matrix.of(context).client);\n",
 )
 print("Push-Anmeldung eingesetzt.")
 
@@ -536,3 +537,26 @@ ersetze(
     "    if (kIsWeb) return;\n    final l10n = L10n.of(context);\n    final roomId = event.room.id;\n",
 )
 print("Doppelte Benachrichtigung abgeschaltet.")
+
+# 27) Online-Status abschaltbar, Haken bei eigenen Nachrichten (gruen = gelesen)
+ersetze("lib/widgets/matrix.dart",
+        "      client.syncPresence = state == AppLifecycleState.resumed\n          ? null\n          : PresenceType.unavailable;\n",
+        "      client.syncPresence = WhatsUpAdmin.hidden\n          ? PresenceType.offline\n          : state == AppLifecycleState.resumed\n          ? null\n          : PresenceType.unavailable;\n")
+_m = src / "lib/widgets/matrix.dart"
+_t = _m.read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+_m.write_text(_t)
+ersetze("lib/pages/settings_security/settings_security_view.dart",
+        "                  SettingsSwitchListTile.adaptive(\n                    title: L10n.of(context).sendTypingNotifications,",
+        "                  WhatsUpAdmin.onlineTile(context),\n                  SettingsSwitchListTile.adaptive(\n                    title: L10n.of(context).sendTypingNotifications,")
+ersetze("lib/pages/chat/events/message.dart",
+        "                                if (isEdited) ...[\n",
+        "                                if (ownMessage && event.status.isSent)\n"
+        "                                  WhatsUpAdmin.ticks(context, event),\n"
+        "                                if (isEdited) ...[\n")
+_m = src / "lib/pages/chat/events/message.dart"
+_t = _m.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _m.write_text(_t)
+print("Online-Status-Schalter und Haken eingesetzt.")

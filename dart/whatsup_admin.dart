@@ -123,6 +123,83 @@ abstract class WhatsUpAdmin {
         ),
       );
 
+  /// Online-Status verbergen (in den Einstellungen umschaltbar)
+  static bool get hidden =>
+      html.window.localStorage['whatsup_unsichtbar'] == '1';
+
+  static void applyPresence(Client client) {
+    if (!hidden) return;
+    client.syncPresence = sdk.PresenceType.offline;
+    final id = client.userID;
+    if (id != null) {
+      client.setPresence(id, sdk.PresenceType.offline).catchError((_) {});
+    }
+  }
+
+  static Widget onlineTile(BuildContext context) => StatefulBuilder(
+        builder: (context, setState) => SwitchListTile.adaptive(
+          title: const Text('Online-Status zeigen'),
+          subtitle: const Text(
+            'Wenn aus, sehen andere nicht, ob und wann du online bist.',
+          ),
+          value: !hidden,
+          onChanged: (zeigen) {
+            html.window.localStorage['whatsup_unsichtbar'] = zeigen ? '0' : '1';
+            final client = Matrix.of(context).client;
+            client.syncPresence = zeigen ? null : sdk.PresenceType.offline;
+            final id = client.userID;
+            if (id != null) {
+              client
+                  .setPresence(
+                    id,
+                    zeigen
+                        ? sdk.PresenceType.online
+                        : sdk.PresenceType.offline,
+                  )
+                  .catchError((_) {});
+            }
+            setState(() {});
+          },
+        ),
+      );
+
+  /// Zwei gruene Haken, sobald jemand anderes die Nachricht gelesen hat.
+  static bool readByOthers(Event event) {
+    final rs = event.room.receiptState;
+    final ts = event.originServerTs.millisecondsSinceEpoch;
+    final me = event.room.client.userID;
+    for (final m in [rs.global.otherUsers, rs.mainThread?.otherUsers]) {
+      if (m == null) continue;
+      for (final e in m.entries) {
+        if (e.key != me && e.value.ts >= ts) return true;
+      }
+    }
+    return false;
+  }
+
+  static Widget ticks(BuildContext context, Event event) => StreamBuilder(
+        stream: event.room.client.onSync.stream.where(
+          (u) =>
+              u.rooms?.join?[event.room.id]?.ephemeral?.any(
+                (e) => e.type == 'm.receipt',
+              ) ??
+              false,
+        ),
+        builder: (context, _) => _ticks(event),
+      );
+
+  static Widget _ticks(Event event) {
+    final gelesen = readByOthers(event);
+    return Padding(
+      padding: const EdgeInsets.only(left: 3),
+      child: Icon(
+        gelesen ? Icons.done_all : Icons.done,
+        size: 15,
+        color: gelesen ? const Color(0xFF62D48F) : const Color(0xFF9AA1B0),
+      ),
+    );
+  }
+
   static Widget settingsTile(BuildContext context) {
     if (!isAdmin(context)) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(
