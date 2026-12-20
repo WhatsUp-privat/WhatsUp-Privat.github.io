@@ -1,0 +1,185 @@
+"""WhatsUp-Design (sQueeze-Look) in den FluffyChat-Quellcode einsetzen.
+
+Aufruf: python3 scripts/design.py <fluffychat-quellordner> <ordner-mit-nunito-ttf>
+Bricht ab, wenn eine Stelle im Quellcode nicht gefunden wird (neue FluffyChat-Version).
+"""
+import pathlib
+import re
+import shutil
+import sys
+
+src = pathlib.Path(sys.argv[1])
+fonts = pathlib.Path(sys.argv[2])
+
+
+def ersetze(datei, alt, neu, regex=False):
+    p = src / datei
+    s = p.read_text(encoding="utf-8")
+    if regex:
+        s2, n = re.subn(alt, neu, s, count=1, flags=re.S)
+    else:
+        n = s.count(alt)
+        s2 = s.replace(alt, neu, 1)
+    if n < 1:
+        sys.exit(f"Stelle nicht gefunden in {datei}: {alt[:60]!r}")
+    p.write_text(s2, encoding="utf-8")
+
+
+# 1) Schrift Nunito einbinden
+ziel = src / "assets" / "fonts"
+ziel.mkdir(parents=True, exist_ok=True)
+for f in fonts.glob("Nunito-*.ttf"):
+    shutil.copy(f, ziel / f.name)
+ersetze(
+    "pubspec.yaml",
+    "  uses-material-design: true\n",
+    "  uses-material-design: true\n"
+    "  fonts:\n"
+    "    - family: Nunito\n"
+    "      fonts:\n"
+    "        - asset: assets/fonts/Nunito-Regular.ttf\n"
+    "        - asset: assets/fonts/Nunito-SemiBold.ttf\n"
+    "          weight: 500\n"
+    "        - asset: assets/fonts/Nunito-SemiBold.ttf\n"
+    "          weight: 600\n"
+    "        - asset: assets/fonts/Nunito-Bold.ttf\n"
+    "          weight: 700\n"
+    "        - asset: assets/fonts/Nunito-ExtraBold.ttf\n"
+    "          weight: 800\n"
+    "        - asset: assets/fonts/Nunito-ExtraBold.ttf\n"
+    "          weight: 900\n",
+)
+
+# 2) Farben: immer dunkel, feste sQueeze-Palette
+ersetze(
+    "lib/config/themes.dart",
+    r"final colorScheme = ColorScheme\.fromSeed\(.*?\);",
+    """brightness = Brightness.dark;
+    final colorScheme = ColorScheme.fromSeed(
+      brightness: Brightness.dark,
+      seedColor: const Color(0xFF6D8BFF),
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
+    ).copyWith(
+      primary: const Color(0xFF6D8BFF),
+      onPrimary: const Color(0xFF0A0B0F),
+      primaryContainer: const Color(0xFF2B3C72),
+      onPrimaryContainer: const Color(0xFFF1F3F8),
+      secondary: const Color(0xFFD9A650),
+      onSecondary: const Color(0xFF0A0B0F),
+      secondaryContainer: const Color(0xFF223058),
+      onSecondaryContainer: const Color(0xFFF1F3F8),
+      tertiary: const Color(0xFF62D48F),
+      onTertiary: const Color(0xFF0A0B0F),
+      tertiaryContainer: const Color(0xFF1C1F26),
+      onTertiaryContainer: const Color(0xFFF1F3F8),
+      error: const Color(0xFFE3646F),
+      surface: const Color(0xFF0A0B0F),
+      onSurface: const Color(0xFFF1F3F8),
+      onSurfaceVariant: const Color(0xFF9AA1B0),
+      surfaceContainerLowest: const Color(0xFF0A0B0F),
+      surfaceContainerLow: const Color(0xFF121418),
+      surfaceContainer: const Color(0xFF17191E),
+      surfaceContainerHigh: const Color(0xFF1C1F26),
+      surfaceContainerHighest: const Color(0xFF242833),
+      outline: const Color(0xFF4A5060),
+      outlineVariant: const Color(0xFF2A2D35),
+    );""",
+    regex=True,
+)
+ersetze(
+    "lib/config/themes.dart",
+    "      dividerColor: dividerColor,\n",
+    """      dividerColor: dividerColor,
+      fontFamily: 'Nunito',
+      scaffoldBackgroundColor: colorScheme.surface,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colorScheme.primaryContainer,
+        foregroundColor: colorScheme.onPrimaryContainer,
+        elevation: 0,
+        extendedTextStyle: const TextStyle(
+          fontFamily: 'Nunito',
+          fontWeight: FontWeight.w800,
+          fontSize: 16,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFF34507F), width: 1.5),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colorScheme.surfaceContainer,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0x66D9A650)),
+        ),
+      ),
+""",
+)
+# Fremde Sprechblasen: dunkle Karte statt Pastell
+ersetze(
+    "lib/config/themes.dart",
+    r"Color get secondaryBubbleColor => HSLColor\.fromColor\(.*?\.toColor\(\);",
+    "Color get secondaryBubbleColor => colorScheme.surfaceContainerHigh;",
+    regex=True,
+)
+
+# 3) Chatliste: jede Unterhaltung als Karte mit goldener Oberkante
+ersetze(
+    "lib/pages/chat_list/chat_list_item.dart",
+    """    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Material(
+        borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+        clipBehavior: Clip.hardEdge,
+        color: backgroundColor,
+""",
+    """    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      child: Container(
+        padding: const EdgeInsets.only(top: 1.5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0, 0.22],
+            colors: [Color(0xD9D9A650), Color(0xFF17191E)],
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x73000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Material(
+        borderRadius: BorderRadius.circular(AppConfig.borderRadius),
+        clipBehavior: Clip.hardEdge,
+        color: backgroundColor ?? theme.colorScheme.surfaceContainer,
+""",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list_item.dart",
+    r"\n        \),\n      \),\n    \);\n  \}\n\}\s*$",
+    "\n        ),\n      ),\n      ),\n    );\n  }\n}\n",
+    regex=True,
+)
+
+# 4) Suchfeld als dunkle Karte
+ersetze(
+    "lib/pages/chat_list/chat_list_header.dart",
+    "fillColor: theme.colorScheme.secondaryContainer,",
+    "fillColor: theme.colorScheme.surfaceContainer,",
+)
+
+# 5) Spendenlink -> Hilfeseite (auch im Quellcode)
+ersetze(
+    "lib/pages/chat_list/client_chooser_button.dart",
+    "https://ko-fi.com/post/How-can-I-support-FluffyChat-J2G325WE6I",
+    "https://whatsup-privat.github.io/hilfe/",
+)
+print("Design eingesetzt.")

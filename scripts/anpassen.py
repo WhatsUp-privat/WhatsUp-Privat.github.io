@@ -20,5 +20,5 @@ for p in glob.glob(site + "/main.dart.js") + glob.glob(site + "/main.dart.js_*.p
         s = re.sub(r'"([^"\\]*(?:\\.[^"\\]*)*)"', lambda m: m.group(0).replace("FluffyChat", "WhatsUp") if "FluffyChat" in m.group(0) and " " in m.group(0) else m.group(0), s)
     if s != o: open(p, "w", encoding="utf-8").write(s)
 print(treffer)
-if not treffer["url"] or not any(k.startswith('"FluffyChat unt') for k in treffer):
+if not any(k.startswith('"FluffyChat unt') for k in treffer):
     sys.exit("Spendenlink/Text nicht gefunden - FluffyChat-Version geaendert?")
