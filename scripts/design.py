@@ -375,3 +375,11 @@ ersetze(
     "        ),\n",
 )
 print("Karbon-Struktur auf Karten eingesetzt.")
+
+# 15) Roten Hinweis "Eines deiner Geraete ist nicht verifiziert" abschalten (passt nicht zum Signal-Weg)
+ersetze(
+    "lib/pages/chat_list/chat_list.dart",
+    "    if (client.userDeviceKeys[client.userID!]?.deviceKeys.values.any(\n",
+    "    if (WhatsUpAdmin.showOriginal &&\n        client.userDeviceKeys[client.userID!]!.deviceKeys.values.any(\n",
+)
+print("Geraete-Warnung abgeschaltet.")
