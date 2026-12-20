@@ -74,6 +74,9 @@ BLOCK
     docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
       || { cp -a "$CF.vor-whatsup.bak" "$CF"; docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true; echo "ABBRUCH: Neuladen fehlgeschlagen, alter Zustand wiederhergestellt."; exit 1; }
   fi
+  # Anrufe (LiveKit) daneben einrichten; Fehler dort stoppen den Push-Dienst nicht
+  bash "$DIR/server/push-only/call.sh" "$CADDY" "$CF" "$NET" "$IP" \
+    || echo "Anrufe: Einrichtung fehlgeschlagen (Push laeuft weiter)."
 elif [ "$PORTS_BUSY" = 1 ] && ! docker ps --format '{{.Names}}' | grep -q '^whatsup-push-caddy-1$'; then
   echo "ABBRUCH: Port 80 oder 443 wird schon benutzt (kein Caddy). Es wurde nichts veraendert."
   exit 1

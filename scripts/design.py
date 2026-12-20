@@ -575,3 +575,12 @@ print("Sprachnachrichten im Browser aktiviert.")
 ersetze("lib/pages/chat/chat_input_row.dart",
         "                              onPressed: hovered\n                                  ? () => recordingViewModel.startRecording(",
         "                              onPressed: hovered || PlatformInfos.isWeb\n                                  ? () => recordingViewModel.startRecording(")
+
+# 29) Anrufe: eigener Anruf-Server (LiveKit auf PatsBot), Ende-zu-Ende verschluesselt
+ersetze("lib/utils/matrix_live_kit_calls/matrix_live_kit_call.dart",
+        "  Future<List<String>> getLiveKitServiceUrls() async {\n    final wellKnown = await getWellknown();\n",
+        "  Future<List<String>> getLiveKitServiceUrls() async =>\n"
+        "      const ['https://call.5-75-152-158.sslip.io'];\n\n"
+        "  // ignore: unused_element\n"
+        "  Future<List<String>> _originalLiveKitServiceUrls() async {\n    final wellKnown = await getWellknown();\n")
+print("Anruf-Server eingetragen.")
