@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # WhatsUp-Server auf den neuesten Stand bringen und automatische Updates einschalten.
 # Einmalig als root ausfuehren:
-#   curl -fsSL https://raw.githubusercontent.com/WhatsUp-privat/whatsup-privat.github.io/main/server/update.sh | bash
+#   curl -fsSL whatsup-privat.github.io/u | bash
 set -euo pipefail
 main() {
 REPO=https://github.com/WhatsUp-privat/whatsup-privat.github.io.git
