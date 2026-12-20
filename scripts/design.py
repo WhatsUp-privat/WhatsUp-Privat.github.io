@@ -1467,3 +1467,9 @@ ersetze("lib/pages/chat_list/chat_list_item.dart",
         "                          color: room.highlightCount >= 1\n                              ? theme.colorScheme.error\n                              : room.hasNewMessages\n                              ? theme.colorScheme.primary\n                              : null,",
         "                          color: room.hasNewMessages || hasNotifications\n                              ? const Color(0xFF6D8BFF)\n                              : null,")
 print("Blaue Ungelesen-Blase und Uhrzeit.")
+
+# 63: Chat-Karten etwas flacher (Pat-Wunsch)
+ersetze("lib/pages/chat_list/chat_list_item.dart",
+        "              minVerticalPadding: 16,\n",
+        "              minVerticalPadding: 9,\n")
+print("Chat-Karten flacher.")
