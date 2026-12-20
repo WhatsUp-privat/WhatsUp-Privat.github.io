@@ -358,21 +358,20 @@ _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_backup.dart
 _r.write_text(_t)
 print("Automatische Verschluesselungs-Einrichtung eingesetzt.")
 
-# 14) Feine Karbon-Struktur ueber der ganzen App (wie sQueeze)
+# 14) Feine Karbon-Struktur nur auf den Karten (wie sQueeze)
 shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "branding" / "carbon.png",
             src / "assets" / "whatsup_carbon.png")
 ersetze(
-    "lib/widgets/fluffy_chat_app.dart",
-    "              child: testWidget ?? child ?? const SizedBox.shrink(),\n",
-    "              child: Container(\n"
-    "                foregroundDecoration: const BoxDecoration(\n"
-    "                  image: DecorationImage(\n"
-    "                    image: AssetImage('assets/whatsup_carbon.png'),\n"
-    "                    repeat: ImageRepeat.repeat,\n"
-    "                    scale: 2,\n"
-    "                  ),\n"
-    "                ),\n"
-    "                child: testWidget ?? child ?? const SizedBox.shrink(),\n"
-    "              ),\n",
+    "lib/pages/chat_list/chat_list_item.dart",
+    "        padding: const EdgeInsets.only(top: 1.5),\n",
+    "        padding: const EdgeInsets.only(top: 1.5),\n"
+    "        foregroundDecoration: BoxDecoration(\n"
+    "          borderRadius: BorderRadius.circular(AppConfig.borderRadius),\n"
+    "          image: const DecorationImage(\n"
+    "            image: AssetImage('assets/whatsup_carbon.png'),\n"
+    "            repeat: ImageRepeat.repeat,\n"
+    "            scale: 2,\n"
+    "          ),\n"
+    "        ),\n",
 )
-print("Karbon-Struktur eingesetzt.")
+print("Karbon-Struktur auf Karten eingesetzt.")
