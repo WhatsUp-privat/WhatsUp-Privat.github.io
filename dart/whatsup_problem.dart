@@ -17,48 +17,13 @@ class WhatsUpProblem {
   static Future<void> melden(BuildContext context) async {
     final client = Matrix.of(context).client;
     final pat = '@patmo:${client.userID!.domain}';
-    final text = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Problem melden'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Beschreib kurz, was passiert ist. Die Nachricht geht '
-                'verschlüsselt an Pat, zusammen mit Handy-Typ und App-Version.',
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: text,
-                autofocus: true,
-                minLines: 3,
-                maxLines: 8,
-                decoration: const InputDecoration(
-                  hintText: 'z. B. Fotos lassen sich nicht senden …',
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Senden'),
-          ),
-        ],
-      ),
+    final eingabe = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const _ProblemSeite()),
     );
-    if (ok != true || text.text.trim().isEmpty || !context.mounted) return;
+    if (eingabe == null || eingabe.trim().isEmpty || !context.mounted) return;
     var erfolg = false;
     try {
-      final nachricht = '🛠️ Problem gemeldet:\n\n${text.text.trim()}\n\n'
+      final nachricht = '🛠️ Problem gemeldet:\n\n${eingabe.trim()}\n\n'
           '— App-Version $buildVersion\n— ${html.window.navigator.userAgent}';
       if (client.userID == pat) {
         erfolg = true;
@@ -77,4 +42,47 @@ class WhatsUpProblem {
       ),
     );
   }
+}
+
+class _ProblemSeite extends StatefulWidget {
+  const _ProblemSeite();
+
+  @override
+  State<_ProblemSeite> createState() => _ProblemSeiteState();
+}
+
+class _ProblemSeiteState extends State<_ProblemSeite> {
+  final _text = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Problem melden')),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            TextField(
+              controller: _text,
+              autofocus: true,
+              minLines: 4,
+              maxLines: 8,
+              decoration: const InputDecoration(
+                hintText: 'Was ist passiert? z. B. Fotos lassen sich nicht senden …',
+              ),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(_text.text),
+              child: const Text('An Pat senden'),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Die Nachricht geht verschlüsselt an Pat, zusammen mit Handy-Typ und App-Version.',
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
 }

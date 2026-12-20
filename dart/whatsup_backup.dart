@@ -185,68 +185,10 @@ class _WhatsUpBackupTileState extends State<WhatsUpBackupTile> {
   }
 
   Future<void> _einrichten(BuildContext context, Client client, bool aktiv) async {
-    final pw1 = TextEditingController();
-    final pw2 = TextEditingController();
-    String? fehler;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, setSt) => AlertDialog(
-          title: Text(aktiv ? 'Backup-Passwort ändern' : 'Chat-Backup einrichten'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Lege ein Backup-Passwort fest (mindestens 8 Zeichen). '
-                  'Damit holst du auf einem neuen Handy alle alten Nachrichten zurück.\n\n'
-                  'Merk es dir gut: Niemand kann es zurücksetzen, auch Pat nicht. '
-                  'Ohne Passwort startet ein neues Handy ohne alte Nachrichten.',
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: pw1,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Backup-Passwort'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: pw2,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'Passwort wiederholen',
-                    errorText: fehler,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(c).pop(false),
-              child: const Text('Abbrechen'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (pw1.text.trim().length < 8) {
-                  setSt(() => fehler = 'Mindestens 8 Zeichen.');
-                  return;
-                }
-                if (pw1.text.trim() != pw2.text.trim()) {
-                  setSt(() => fehler = 'Die Passwörter sind nicht gleich.');
-                  return;
-                }
-                Navigator.of(c).pop(true);
-              },
-              child: const Text('Speichern'),
-            ),
-          ],
-        ),
-      ),
+    final pw = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => _PasswortSeite(aktiv: aktiv)),
     );
-    if (ok != true || !context.mounted) return;
-    final pw = pw1.text.trim();
+    if (pw == null || !context.mounted) return;
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -282,5 +224,75 @@ class _WhatsUpBackupTileState extends State<WhatsUpBackupTile> {
       ),
     );
     if (mounted) setState(() {});
+  }
+}
+
+class _PasswortSeite extends StatefulWidget {
+  final bool aktiv;
+  const _PasswortSeite({required this.aktiv});
+
+  @override
+  State<_PasswortSeite> createState() => _PasswortSeiteState();
+}
+
+class _PasswortSeiteState extends State<_PasswortSeite> {
+  final _pw1 = TextEditingController();
+  final _pw2 = TextEditingController();
+  String? _fehler;
+
+  void _speichern() {
+    if (_pw1.text.trim().length < 8) {
+      setState(() => _fehler = 'Mindestens 8 Zeichen.');
+      return;
+    }
+    if (_pw1.text.trim() != _pw2.text.trim()) {
+      setState(() => _fehler = 'Die Passwörter sind nicht gleich.');
+      return;
+    }
+    Navigator.of(context).pop(_pw1.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final grau = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.aktiv ? 'Backup-Passwort ändern' : 'Chat-Backup'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          TextField(
+            controller: _pw1,
+            obscureText: true,
+            autofocus: true,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(
+              labelText: 'Backup-Passwort (mind. 8 Zeichen)',
+              prefixIcon: Icon(Icons.lock_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _pw2,
+            obscureText: true,
+            onSubmitted: (_) => _speichern(),
+            decoration: InputDecoration(
+              labelText: 'Passwort wiederholen',
+              errorText: _fehler,
+              prefixIcon: const Icon(Icons.lock_outline),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _speichern, child: const Text('Speichern')),
+          const SizedBox(height: 24),
+          Text(
+            'Damit holst du auf einem neuen Handy alle alten Nachrichten zurück. '
+            'Merk dir das Passwort gut: Niemand kann es zurücksetzen, auch Pat nicht.',
+            style: TextStyle(color: grau, fontSize: 13),
+          ),
+        ],
+      ),
+    );
   }
 }
