@@ -1045,3 +1045,24 @@ ersetze("lib/config/setting_keys.dart",
         "      );\n"
         "    }\n")
 print("Chat-Einstellungen vereinfacht.")
+
+# 39) Eigene Namen fuer Kontakte (nur fuer mich sichtbar)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_namen.dart",
+            src / "lib" / "utils" / "whatsup_namen.dart")
+import re as _re
+_n = 0
+for _p in (src / "lib").rglob("*.dart"):
+    if _p.name == "whatsup_namen.dart":
+        continue
+    _t = _p.read_text(encoding="utf-8")
+    _neu = _re.sub(r"\.getLocalizedDisplayname\(", ".whatsupName(", _t)
+    _neu = _re.sub(r"\.calcDisplayname\(", ".whatsupCalcName(", _neu)
+    if _neu != _t:
+        _neu = _re.sub(r"^import ", "import 'package:fluffychat/utils/whatsup_namen.dart';\nimport ", _neu, count=1, flags=_re.M)
+        _p.write_text(_neu, encoding="utf-8")
+        _n += 1
+ersetze("lib/pages/chat_details/chat_details_view.dart",
+        "                        WhatsUpVerschwinden.tile(context, room),\n",
+        "                        if (room.isDirectChat) WhatsUpNamen.tile(context, room),\n"
+        "                        WhatsUpVerschwinden.tile(context, room),\n")
+print(f"Eigene Kontaktnamen eingesetzt ({_n} Dateien).")
