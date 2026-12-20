@@ -1235,3 +1235,50 @@ ersetze(
     ": isColumnMode ? SizedBox(width: 0, child: ClientChooserButton(controller)) : const SizedBox.shrink(),",
 )
 print("Profilbild jetzt bei Du unten.")
+
+# 49: Hinweis "Ende-zu-Ende-verschluesselt" unter der Chatliste und im Eingabefeld
+ersetze(
+    "lib/pages/chat_list/chat_list_body.dart",
+    """                      activeChat: controller.activeChat == room.id,
+                    );
+                  },
+                ),
+              ),
+          ],""",
+    """                      activeChat: controller.activeChat == room.id,
+                    );
+                  },
+                ),
+              ),
+            if (client.prevBatch != null && !controller.isSearchMode)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 120),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 14,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Alle Chats und Anrufe sind Ende-zu-Ende-verschlüsselt.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],""",
+)
+ersetze("lib/l10n/intl_de.arb", '"writeAMessage": "Schreibe eine Nachricht …"',
+        '"writeAMessage": "Verschlüsselte Nachricht …"')
+print("Verschluesselungs-Hinweis eingesetzt.")
