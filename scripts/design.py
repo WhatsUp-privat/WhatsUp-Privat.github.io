@@ -673,3 +673,50 @@ class StartChatFab extends StatelessWidget {
 }
 ''')
 print("Neuer-Chat-Knopf im Karbon-Look.")
+
+# 31) Einladen im Browser: Teilen-Menue des Handys (WhatsApp, Nachrichten, Mail ...)
+ersetze("lib/utils/fluffy_share.dart",
+        "    if (PlatformInfos.isMobile && !copyOnly) {\n",
+        "    if (PlatformInfos.isWeb && !copyOnly) {\n"
+        "      try {\n"
+        "        await SharePlus.instance.share(ShareParams(text: text, mailToFallbackEnabled: false));\n"
+        "        return;\n"
+        "      } catch (_) {}\n"
+        "      // Safari erlaubt Teilen nur direkt nach einem Tipp: zweiter Tipp im Dialog\n"
+        "      if (!context.mounted) return;\n"
+        "      await showDialog<void>(\n"
+        "        context: context,\n"
+        "        builder: (c) => AlertDialog(\n"
+        "          title: const Text('Einladung verschicken'),\n"
+        "          content: const Text(\n"
+        "            'Tippe auf Teilen und wähle WhatsApp, Nachrichten, Mail oder einen Kontakt.',\n"
+        "          ),\n"
+        "          actions: [\n"
+        "            TextButton(\n"
+        "              onPressed: () async {\n"
+        "                await Clipboard.setData(ClipboardData(text: text));\n"
+        "                if (c.mounted) Navigator.of(c).pop();\n"
+        "                scaffoldMessenger.showSnackBar(\n"
+        "                  SnackBar(content: Text(l10n.copiedToClipboard)),\n"
+        "                );\n"
+        "              },\n"
+        "              child: const Text('Kopieren'),\n"
+        "            ),\n"
+        "            FilledButton(\n"
+        "              onPressed: () async {\n"
+        "                try {\n"
+        "                  await SharePlus.instance.share(ShareParams(text: text, mailToFallbackEnabled: false));\n"
+        "                } catch (_) {\n"
+        "                  await Clipboard.setData(ClipboardData(text: text));\n"
+        "                }\n"
+        "                if (c.mounted) Navigator.of(c).pop();\n"
+        "              },\n"
+        "              child: const Text('Teilen'),\n"
+        "            ),\n"
+        "          ],\n"
+        "        ),\n"
+        "      );\n"
+        "      return;\n"
+        "    }\n"
+        "    if (PlatformInfos.isMobile && !copyOnly) {\n")
+print("Teilen-Menue im Browser eingesetzt.")
