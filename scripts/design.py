@@ -443,3 +443,13 @@ ersetze(cb, "                if (controller.isSearchMode) ...[\n                
 ersetze(cb, "                  PublicRoomsHorizontalList(publicRooms: publicSpaces),\n",
         "                  PublicRoomsHorizontalList(publicRooms: publicSpaces),\n                  ],\n")
 print("Einfache Ansicht fuer alle eingesetzt.")
+
+# 21) Dateiauswahl im Browser zuverlaessig (iPhone: Fotos fuer Profilbild, Chats, Gruppen)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_files.dart",
+            src / "lib" / "utils" / "whatsup_files.dart")
+fs = "lib/utils/file_selector.dart"
+ersetze(fs, "import 'package:flutter/widgets.dart';\n",
+        "import 'package:flutter/widgets.dart';\nimport 'package:flutter/foundation.dart' show kIsWeb;\nimport 'package:fluffychat/utils/whatsup_files.dart';\n")
+ersetze(fs, "  bool allowMultiple = false,\n}) async {\n",
+        "  bool allowMultiple = false,\n}) async {\n  if (kIsWeb) return whatsupPickFiles(type, allowMultiple);\n")
+print("Dateiauswahl fuer iPhone repariert.")
