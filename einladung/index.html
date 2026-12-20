@@ -85,6 +85,32 @@ async function reg(body) {
   return {status: r.status, data: await r.json().catch(() => ({}))};
 }
 
+// Nach der Registrierung: im Verzeichnis eintragen (damit man gefunden wird)
+// und gleich einen verschluesselten Chat mit dem Einladenden anlegen.
+async function einrichten(token, meineId) {
+  if (!token) return;
+  const H = {"Content-Type": "application/json", "Authorization": "Bearer " + token};
+  const domain = meineId.split(":").slice(1).join(":");
+  const api = (pfad, body, methode) => fetch(SERVER + "/_matrix/client/v3" + pfad, {
+    method: methode || "POST", headers: H, body: JSON.stringify(body || {})
+  });
+  try { await api("/join/" + encodeURIComponent("#alle:" + domain)); } catch (e) {}
+  if (VON && VON !== meineId) {
+    try {
+      const r = await api("/createRoom", {
+        is_direct: true, preset: "trusted_private_chat", invite: [VON],
+        initial_state: [{type: "m.room.encryption", state_key: "", content: {algorithm: "m.megolm.v1.aes-sha2"}}]
+      });
+      const j = await r.json();
+      if (j.room_id) {
+        await api("/user/" + encodeURIComponent(meineId) + "/account_data/m.direct",
+          {[VON]: [j.room_id]}, "PUT");
+      }
+    } catch (e) {}
+  }
+  try { await api("/logout"); } catch (e) {}
+}
+
 const ERR = {
   M_USER_IN_USE: "Dieser Benutzername ist schon vergeben.",
   M_INVALID_USERNAME: "Der Benutzername darf nur Kleinbuchstaben, Zahlen, Punkt, Unterstrich und Strich enthalten.",
@@ -100,7 +126,7 @@ $("form").addEventListener("submit", async e => {
   if (!/^[a-z0-9._=\-]+$/.test(user)) return say(ERR.M_INVALID_USERNAME, "err");
   $("go").disabled = true; say("Konto wird angelegt …");
   try {
-    const base = {username: user, password: pw, inhibit_login: true, initial_device_display_name: "WhatsUp"};
+    const base = {username: user, password: pw, inhibit_login: false, initial_device_display_name: "WhatsUp Einrichtung"};
     let res = await reg(base);
     let session = res.data.session;
     for (let i = 0; i < 4 && res.status === 401; i++) {
@@ -117,6 +143,7 @@ $("form").addEventListener("submit", async e => {
       session = res.data.session || session;
     }
     if (res.status === 200 && res.data.user_id) {
+      await einrichten(res.data.access_token, res.data.user_id).catch(() => {});
       $("form").hidden = true; $("done").hidden = false; $("mxid").textContent = res.data.user_id;
       return;
     }

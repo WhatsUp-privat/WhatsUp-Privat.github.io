@@ -1073,3 +1073,8 @@ ersetze("lib/pages/settings_style/settings_style_view.dart",
         "              onChanged: controller.changeFontSizeFactor,\n            ),\n"
         "            const SizedBox(height: 120),\n          ],\n")
 print("Abstand unter Reglern eingesetzt.")
+
+# 41) "Freunde einladen" ueberall gleich nennen (Profilbild-Menue, Neuer Chat)
+ersetze("lib/l10n/intl_de.arb", '"inviteContact": "Kontakt einladen",', '"inviteContact": "Freunde einladen",')
+ersetze("lib/l10n/intl_de.arb", '"shareInviteLink": "Einladungslink teilen",', '"shareInviteLink": "Freunde einladen",')
+print("Menuepunkt Freunde einladen benannt.")
