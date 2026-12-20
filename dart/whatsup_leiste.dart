@@ -2,6 +2,7 @@
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/pages/chat_list/client_chooser_button.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
+import 'package:fluffychat/utils/whatsup_admin.dart';
 import 'package:fluffychat/utils/whatsup_namen.dart';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -85,8 +86,10 @@ class WhatsUpLeiste extends StatelessWidget {
                       onTap: () => _anrufe(context),
                     ),
                     _Punkt(
-                      icon: Icons.person_add_alt_outlined,
-                      label: 'Einladen',
+                      icon: WhatsUpAdmin.isAdmin(context)
+                          ? Icons.person_add_alt_outlined
+                          : Icons.qr_code_2,
+                      label: WhatsUpAdmin.isAdmin(context) ? 'Einladen' : 'Mein Link',
                       aktiv: false,
                       onTap: () => FluffyShare.shareInviteLink(context),
                     ),

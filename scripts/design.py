@@ -1425,3 +1425,9 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     _f.write_text(_t)
 print("Keine Fremden in der Suche.")
+
+# 60: "Freunde einladen" im Du-Menue nur fuer Pat; andere teilen nur ihren Kontakt-Link (Leiste)
+ersetze("lib/pages/chat_list/client_chooser_button.dart",
+        "      PopupMenuItem(\n        value: SettingsAction.invite,",
+        "      if (WhatsUpAdmin.isAdmin(context))\n      PopupMenuItem(\n        value: SettingsAction.invite,")
+print("Einladen nur Pat.")
