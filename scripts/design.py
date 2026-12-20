@@ -1282,3 +1282,33 @@ ersetze(
 ersetze("lib/l10n/intl_de.arb", '"writeAMessage": "Schreibe eine Nachricht …"',
         '"writeAMessage": "Verschlüsselte Nachricht …"')
 print("Verschluesselungs-Hinweis eingesetzt.")
+
+# 50: Chat-Backup mit eigenem Passwort in den Einstellungen
+ersetze("lib/pages/settings/settings_view.dart", "            if (WhatsUpAdmin.isAdminMode(context))\n            SwitchListTile.adaptive(",
+        "            const WhatsUpBackupTile(),\n            if (WhatsUpAdmin.isAdminMode(context))\n            SwitchListTile.adaptive(")
+ersetze("lib/pages/settings/settings_view.dart", "import 'package:fluffychat/utils/whatsup_admin.dart';\n",
+        "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport 'package:fluffychat/utils/whatsup_backup.dart';\n")
+print("Chat-Backup eingesetzt.")
+
+# 51: Schriftart waehlbar (Einstellungen > Aussehen)
+for f in (fonts / "extra").glob("*.ttf"):
+    shutil.copy(f, ziel / f.name)
+_fam = ""
+for n in ("Roboto", "Atkinson", "Lora", "ComicNeue", "Caveat"):
+    _fam += (f"    - family: {n}\n      fonts:\n"
+             f"        - asset: assets/fonts/{n}-Regular.ttf\n"
+             f"        - asset: assets/fonts/{n}-Bold.ttf\n          weight: 700\n")
+ersetze("pubspec.yaml", "  fonts:\n    - family: Nunito\n", "  fonts:\n" + _fam + "    - family: Nunito\n")
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_schrift.dart",
+            src / "lib" / "utils" / "whatsup_schrift.dart")
+ersetze("lib/config/themes.dart", "      fontFamily: 'Nunito',\n      scaffoldBackgroundColor",
+        "      fontFamily: WhatsUpSchrift.aktuell,\n      scaffoldBackgroundColor")
+ersetze("lib/config/themes.dart", "import 'package:fluffychat/config/app_config.dart';\n",
+        "import 'package:fluffychat/config/app_config.dart';\nimport 'package:fluffychat/utils/whatsup_schrift.dart';\n")
+ersetze("lib/pages/settings_style/settings_style_view.dart",
+        "            ListTile(\n              title: Text(L10n.of(context).fontSize),",
+        "            WhatsUpSchrift.tile(context),\n            ListTile(\n              title: Text(L10n.of(context).fontSize),")
+ersetze("lib/pages/settings_style/settings_style_view.dart",
+        "import 'package:fluffychat/utils/whatsup_admin.dart';\n",
+        "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport 'package:fluffychat/utils/whatsup_schrift.dart';\n")
+print("Schriftart waehlbar.")
