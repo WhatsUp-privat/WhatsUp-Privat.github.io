@@ -1,8 +1,7 @@
 {
-  "version": 5,
+  "version": 6,
   "text": "Neue Version von WhatsUp ist da:",
   "neu": [
-    "Haken in der Chatliste: einer grau = gesendet, zwei blau = gelesen",
-    "Zahl der neuen Nachrichten als blaue Blase, Uhrzeit dann blau"
+    "Chatliste kompakter: mehr Chats auf einen Blick"
   ]
 }
