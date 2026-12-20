@@ -82,7 +82,7 @@ abstract class WhatsUpAdmin {
                 child: Center(child: CircularProgressIndicator.adaptive()),
               )
             else if (leute.isEmpty)
-              const ListTile(
+              ListTile(
                 title: Text(alle
                     ? 'Noch niemand außer dir. Lade Freunde ein!'
                     : 'Noch keine Kontakte. Wer dir seinen WhatsUp-Link oder QR-Code schickt, erscheint hier.'),
