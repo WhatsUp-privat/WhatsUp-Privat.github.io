@@ -136,6 +136,29 @@ abstract class WhatsUpAdmin {
     }
   }
 
+  /// App-Sperre mit Face ID (Logik in push/whatsup-faceid.js)
+  static Widget faceIdTile(BuildContext context) => StatefulBuilder(
+        builder: (context, setState) {
+          final an = (html.window.localStorage['whatsup_faceid'] ?? '').isNotEmpty;
+          return SwitchListTile.adaptive(
+            secondary: const Icon(Icons.face_outlined),
+            title: const Text('Mit Face ID sperren'),
+            subtitle: const Text(
+              'WhatsUp fragt beim Öffnen nach Face ID (oder Touch ID / Code).',
+            ),
+            value: an,
+            onChanged: (ein) {
+              html.window.on['whatsup-faceid-geaendert'].first.then((_) {
+                if (context.mounted) setState(() {});
+              });
+              html.window.dispatchEvent(
+                html.Event(ein ? 'whatsup-faceid-ein' : 'whatsup-faceid-aus'),
+              );
+            },
+          );
+        },
+      );
+
   static Widget onlineTile(BuildContext context) => StatefulBuilder(
         builder: (context, setState) => SwitchListTile.adaptive(
           title: const Text('Online-Status zeigen'),

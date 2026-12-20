@@ -585,7 +585,7 @@ _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart'
 _m.write_text(_t)
 ersetze("lib/pages/settings_security/settings_security_view.dart",
         "                  SettingsSwitchListTile.adaptive(\n                    title: L10n.of(context).sendTypingNotifications,",
-        "                  WhatsUpAdmin.onlineTile(context),\n                  SettingsSwitchListTile.adaptive(\n                    title: L10n.of(context).sendTypingNotifications,")
+        "                  WhatsUpAdmin.faceIdTile(context),\n                  WhatsUpAdmin.onlineTile(context),\n                  SettingsSwitchListTile.adaptive(\n                    title: L10n.of(context).sendTypingNotifications,")
 ersetze("lib/pages/chat/events/message.dart",
         "                                if (isEdited) ...[\n",
         "                                if (ownMessage && event.status.isSent)\n"
