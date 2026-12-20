@@ -1127,3 +1127,24 @@ _t = _m.read_text()
 _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_leiste.dart';\nimport ", 1)
 _m.write_text(_t)
 print("Leiste unten eingesetzt.")
+
+# 44) Neuer Chat: Liste aller WhatsUp-Leute zum Antippen, technische ID ausgeblendet
+_np = "lib/pages/new_private_chat/new_private_chat_view.dart"
+ersetze(_np,
+        "                            title: Text(L10n.of(context).createGroup),\n"
+        "                            onTap: () => context.go('/rooms/newgroup'),\n"
+        "                          ),\n",
+        "                            title: Text(L10n.of(context).createGroup),\n"
+        "                            onTap: () => context.go('/rooms/newgroup'),\n"
+        "                          ),\n"
+        "                          WhatsUpAdmin.alleListe(context),\n")
+ersetze(_np,
+        "                          Padding(\n                            padding: const EdgeInsets.symmetric(\n                              horizontal: 18.0,\n                            ),\n                            child: SelectableText.rich(\n",
+        "                          if (WhatsUpAdmin.showOriginal)\n"
+        "                          Padding(\n                            padding: const EdgeInsets.symmetric(\n                              horizontal: 18.0,\n                            ),\n                            child: SelectableText.rich(\n")
+_m = src / _np
+_t = _m.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _m.write_text(_t)
+print("Liste aller WhatsUp-Leute eingesetzt.")

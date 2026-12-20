@@ -1,5 +1,6 @@
 // WhatsUp: technische Ansichten nur im Admin-Modus (mit PIN) anzeigen.
 // Hinweis: Das ist eine Sichtsperre fuer die Oberflaeche, kein Sicherheitsmerkmal.
+import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:matrix/matrix.dart';
@@ -30,6 +31,60 @@ abstract class WhatsUpAdmin {
   /// Unsichtbarer gemeinsamer Raum: damit findet jeder jeden per Name.
   static bool isDirectoryRoom(Room room) =>
       room.canonicalAlias.startsWith('#alle:');
+
+  /// Liste aller Leute, die bei WhatsUp sind (Neuer-Chat-Seite)
+  static Widget alleListe(BuildContext context) {
+    final client = Matrix.of(context).client;
+    Room? verzeichnis;
+    for (final r in client.rooms) {
+      if (isDirectoryRoom(r)) verzeichnis = r;
+    }
+    if (verzeichnis == null) return const SizedBox.shrink();
+    final raum = verzeichnis;
+    return FutureBuilder<List<User>>(
+      future: raum.requestParticipants(),
+      builder: (context, snap) {
+        final leute = (snap.data ?? [])
+            .where((u) => u.id != client.userID && u.membership == Membership.join)
+            .toList()
+          ..sort((a, b) => a.calcDisplayname().toLowerCase().compareTo(b.calcDisplayname().toLowerCase()));
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
+              child: Text(
+                'Alle bei WhatsUp',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.secondary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (snap.connectionState != ConnectionState.done)
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(child: CircularProgressIndicator.adaptive()),
+              )
+            else if (leute.isEmpty)
+              const ListTile(
+                title: Text('Noch niemand außer dir. Lade Freunde ein!'),
+              ),
+            for (final u in leute)
+              ListTile(
+                leading: Avatar(mxContent: u.avatarUrl, name: u.calcDisplayname()),
+                title: Text(u.calcDisplayname()),
+                subtitle: Text(u.id.split(':').first.replaceFirst('@', '')),
+                onTap: () async {
+                  final id = await client.startDirectChat(u.id, enableEncryption: true);
+                  if (context.mounted) context.go('/rooms/$id');
+                },
+              ),
+          ],
+        );
+      },
+    );
+  }
 
   static bool _joining = false;
   static Future<void> joinDirectory(Client client) async {
