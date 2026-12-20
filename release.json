@@ -1,13 +1,8 @@
 {
-  "version": 4,
+  "version": 5,
   "text": "Neue Version von WhatsUp ist da:",
   "neu": [
-    "Chat-Backup mit Passwort für den Handywechsel",
-    "Schriftart wählbar (Einstellungen › Aussehen)",
-    "„Problem melden“ schickt deine Nachricht direkt an Pat",
-    "Schnellerer Start der App",
-    "Tastatur bleibt nach dem Senden offen, Bearbeiten mit besserem Textfeld",
-    "Keine Mitteilungen, solange die App offen ist, und „Offline“ beim Verlassen",
-    "Neuer Chat zeigt nur deine Kontakte, „Mein Link“ in der Leiste"
+    "Haken in der Chatliste: einer grau = gesendet, zwei blau = gelesen",
+    "Zahl der neuen Nachrichten als blaue Blase, Uhrzeit dann blau"
   ]
 }
