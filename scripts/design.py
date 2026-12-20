@@ -1471,5 +1471,5 @@ print("Blaue Ungelesen-Blase und Uhrzeit.")
 # 63: Chat-Karten etwas flacher (Pat-Wunsch)
 ersetze("lib/pages/chat_list/chat_list_item.dart",
         "              minVerticalPadding: 16,\n",
-        "              minVerticalPadding: 9,\n")
+        "              minVerticalPadding: 6,\n              minTileHeight: 58,\n              visualDensity: const VisualDensity(vertical: -2),\n")
 print("Chat-Karten flacher.")
