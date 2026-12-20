@@ -1372,3 +1372,15 @@ ersetze("lib/pages/chat/chat_input_row.dart",
         "                            icon: const Icon(Icons.send_outlined),\n                          ),\n",
         "                            icon: const Icon(Icons.send_outlined),\n                          ))),\n")
 print("Tastatur bleibt offen.")
+
+# 57: Konto-Bereich im Du-Menue (Konten, "Konto hinzufuegen") nur im Admin-Modus
+_f = "lib/pages/chat_list/client_chooser_button.dart"
+ersetze(_f, "      const PopupMenuDivider(),\n      for (final bundle in bundles) ...[",
+        "      if (WhatsUpAdmin.isAdminMode(context)) ...[\n      const PopupMenuDivider(),\n      for (final bundle in bundles) ...[")
+ersetze(_f, "            Text(L10n.of(context).addAccount),\n          ],\n        ),\n      ),\n    ];",
+        "            Text(L10n.of(context).addAccount),\n          ],\n        ),\n      ),\n      ],\n    ];")
+_t = (src / _f).read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    (src / _f).write_text(_t)
+print("Konto hinzufuegen nur Admin.")
