@@ -1089,3 +1089,22 @@ _t = _t.replace(_alt, "(content.startsWith('@') ? WhatsUpAdmin.chatLink(content)
 _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
 _q.write_text(_t)
 print("QR-Code auf WhatsUp-Link umgestellt.")
+ersetze("lib/widgets/qr_code_viewer.dart",
+        "                  const SizedBox(height: 8.0),\n                  SelectableText(\n                    content,\n",
+        "                  const SizedBox(height: 12.0),\n"
+        "                  Text(\n"
+        "                    content.startsWith('@')\n"
+        "                        ? 'Dein WhatsUp-Code. Wer ihn mit der Handy-Kamera scannt, '\n"
+        "                            'kommt direkt in den Chat mit dir. Ist die Person noch nicht bei WhatsUp, '\n"
+        "                            'schick ihr lieber eine Einladung (Profilbild › Freunde einladen).'\n"
+        "                        : 'Mit der Handy-Kamera scannen, um diesen Chat zu öffnen.',\n"
+        "                    textAlign: TextAlign.center,\n"
+        "                    style: TextStyle(\n"
+        "                      color: theme.colorScheme.onSurface,\n"
+        "                      fontSize: 14,\n"
+        "                    ),\n"
+        "                  ),\n"
+        "                  const SizedBox(height: 8.0),\n"
+        "                  if (WhatsUpAdmin.showOriginal)\n"
+        "                  SelectableText(\n                    content,\n")
+print("QR-Beschreibung eingesetzt.")
