@@ -1,6 +1,9 @@
 // WhatsUp: schwebende Leiste unten (Karbon, Goldkante, aktiver Punkt blau mit Strich)
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
+import 'package:fluffychat/utils/whatsup_namen.dart';
+import 'package:fluffychat/widgets/avatar.dart';
+import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,6 +78,12 @@ class WhatsUpLeiste extends StatelessWidget {
                       onTap: () => controller.setActiveFilter(ActiveFilter.groups, null),
                     ),
                     _Punkt(
+                      icon: Icons.call_outlined,
+                      label: 'Anrufe',
+                      aktiv: false,
+                      onTap: () => _anrufe(context),
+                    ),
+                    _Punkt(
                       icon: Icons.person_add_alt_outlined,
                       label: 'Einladen',
                       aktiv: false,
@@ -95,6 +104,56 @@ class WhatsUpLeiste extends StatelessWidget {
       ),
     );
   }
+}
+
+void _anrufe(BuildContext context) {
+  final client = Matrix.of(context).client;
+  final kontakte = client.rooms
+      .where((r) => r.isDirectChat && r.membership.name == 'join')
+      .toList()
+    ..sort((a, b) => b.latestEventReceivedTime.compareTo(a.latestEventReceivedTime));
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: SizedBox(
+        height: MediaQuery.of(c).size.height * 0.7,
+        child: Column(
+          children: [
+            const ListTile(
+              title: Text('Anrufen', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+              subtitle: Text('Tippe auf das Telefon. Anrufe sind Ende-zu-Ende verschlüsselt.'),
+            ),
+            Expanded(
+              child: kontakte.isEmpty
+                  ? const Center(child: Text('Noch keine Kontakte. Lade Freunde ein!'))
+                  : ListView.builder(
+                      itemCount: kontakte.length,
+                      itemBuilder: (c2, i) {
+                        final r = kontakte[i];
+                        return ListTile(
+                          leading: Avatar(mxContent: r.avatar, name: r.whatsupName()),
+                          title: Text(r.whatsupName()),
+                          trailing: IconButton(
+                            icon: Icon(Icons.call, color: Theme.of(c2).colorScheme.primary),
+                            onPressed: () {
+                              Navigator.of(c).pop();
+                              context.go('/rooms/${r.id}?action=call');
+                            },
+                          ),
+                          onTap: () {
+                            Navigator.of(c).pop();
+                            context.go('/rooms/${r.id}?action=call');
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Punkt extends StatelessWidget {
@@ -130,7 +189,7 @@ class _Punkt extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Nunito',
                 fontWeight: FontWeight.w800,
-                fontSize: 12,
+                fontSize: 11,
                 color: aktiv ? theme.colorScheme.onSurface : grau,
               ),
             ),
