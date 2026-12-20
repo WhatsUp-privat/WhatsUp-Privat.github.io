@@ -41,7 +41,9 @@ jobs:
           path: |
             ~/.cargo/bin
             ~/.cargo/registry
-          key: cargo-frb-${{ env.FLUFFYCHAT_VERSION }}
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: cargo-frb-v2-${{ env.FLUFFYCHAT_VERSION }}
 
       - name: Web-App bauen
         working-directory: fc-src
