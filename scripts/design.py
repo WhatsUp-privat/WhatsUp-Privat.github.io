@@ -1357,3 +1357,14 @@ ersetze("lib/pages/settings/settings_view.dart", "            const WhatsUpBacku
 ersetze("lib/pages/settings/settings_view.dart", "import 'package:fluffychat/utils/whatsup_backup.dart';\n",
         "import 'package:fluffychat/utils/whatsup_backup.dart';\nimport 'package:fluffychat/utils/whatsup_problem.dart';\n")
 print("Problem melden eingesetzt.")
+
+# 54: Ueber-Fenster: Quellcode, Protokolle, Erweiterte Konfiguration nur im Admin-Modus
+ersetze("lib/utils/platform_infos.dart",
+        "        Text(l10n.versionWithNumber(version)),\n        TextButton.icon(",
+        "        Text(l10n.versionWithNumber(version)),\n        if (WhatsUpAdmin.isAdminMode(context)) ...[\n        TextButton.icon(")
+ersetze("lib/utils/platform_infos.dart",
+        "              label: Text(l10n.advancedConfigs),\n            );\n          },\n        ),\n      ],",
+        "              label: Text(l10n.advancedConfigs),\n            );\n          },\n        ),\n        ],\n      ],")
+ersetze("lib/utils/platform_infos.dart", "import 'package:fluffychat/l10n/l10n.dart';\n",
+        "import 'package:fluffychat/l10n/l10n.dart';\nimport 'package:fluffychat/utils/whatsup_admin.dart';\n")
+print("Ueber-Fenster entschaerft.")
