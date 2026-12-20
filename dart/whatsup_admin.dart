@@ -185,6 +185,9 @@ abstract class WhatsUpAdmin {
   static bool _sichtListener = false;
 
   static void applyPresence(Client client) {
+    if (client.userID?.localpart == 'patmo') {
+      html.window.localStorage['whatsup_admin_geraet'] = '1';
+    }
     // Beim Verlassen der App sofort "offline" melden (iOS friert die App sonst
     // ein und der Server zeigt noch lange "Online").
     if (!_sichtListener) {

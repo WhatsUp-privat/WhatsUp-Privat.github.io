@@ -76,6 +76,25 @@
         });
     });
   }
+  // Admin-Geraet (Pat): neue Builds sofort still laden, ohne Hinweis an alle
+  function adminBuild() {
+    if (localStorage.getItem("whatsup_admin_geraet") !== "1" || !window.WHATSUP_BUILD) return;
+    fetch("/build.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (b) {
+      if (!b.build || b.build === window.WHATSUP_BUILD) return;
+      if (sessionStorage.getItem("whatsup_build_versucht") === b.build) return;
+      sessionStorage.setItem("whatsup_build_versucht", b.build);
+      var leeren = window.caches ? caches.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return k !== "whatsup-namen"; }).map(function (k) { return caches.delete(k); }));
+      }) : Promise.resolve();
+      leeren.then(function () {
+        return Promise.all(["/", "/index.html", "/flutter_bootstrap.js", "/main.dart.js"].map(function (u) {
+          return fetch(u, { cache: "reload" }).catch(function () {});
+        }));
+      }).then(function () { location.reload(); });
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) adminBuild(); });
+  adminBuild();
   pruefen();
   setInterval(pruefen, 10 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });
