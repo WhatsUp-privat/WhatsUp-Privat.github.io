@@ -1,4 +1,5 @@
 // WhatsUp: zeigt Benachrichtigungen an, auch wenn die App geschlossen ist.
+// Stand: 2026-12-20b
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 

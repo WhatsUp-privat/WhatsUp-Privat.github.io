@@ -97,6 +97,8 @@
     try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {}
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistration("/push/").then(function (reg) {
+        // Benachrichtigungs-Dienst auf neuesten Stand bringen (iOS prueft das sonst nie)
+        if (reg) { try { reg.update().catch(function () {}); } catch (e) {} }
         if (reg && reg.getNotifications) reg.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); });
       }).catch(function () {});
     }
