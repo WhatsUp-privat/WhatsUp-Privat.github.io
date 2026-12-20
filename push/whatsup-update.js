@@ -33,6 +33,7 @@
     b.textContent = nurInfo ? "OK" : "Aktualisieren";
     b.addEventListener("click", function () {
       if (nurInfo) { try { localStorage.setItem("whatsup_version_gesehen", String(version)); } catch (e) {} d.remove(); return; }
+      try { localStorage.setItem("whatsup_version_gesehen", String(version)); } catch (e) {}
       b.disabled = true; location.reload();
     });
     d.appendChild(b);
