@@ -205,11 +205,15 @@ ersetze(
     "        Matrix.of(context).backgroundPush?.setupPush(context);\n",
     "        Matrix.of(context).backgroundPush?.setupPush(context);\n"
     "        WhatsUpPush.start(Matrix.of(context).client);\n"
-    "        WhatsUpAdmin.joinDirectory(Matrix.of(context).client);\n",
+    "        WhatsUpAdmin.joinDirectory(Matrix.of(context).client);\n"
+    "        WhatsUpAdmin.openChatFromLink(context);\n",
 )
 print("Push-Anmeldung eingesetzt.")
 
 # 7) Technik nur im Admin-Modus (PIN), einfache Schalter fuer den Admin
+import os as _os
+(src / "lib" / "utils" / "whatsup_version.dart").write_text(
+    "const String buildVersion = '%s';\n" % (_os.environ.get("GITHUB_SHA", "dev")[:7]))
 shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_admin.dart",
             src / "lib" / "utils" / "whatsup_admin.dart")
 nv = "lib/pages/settings_notifications/settings_notifications_view.dart"
@@ -225,7 +229,7 @@ sv = "lib/pages/settings/settings_view.dart"
 ersetze(sv, "import 'package:fluffychat/widgets/matrix.dart';\n",
         "import 'package:fluffychat/widgets/matrix.dart';\nimport 'package:fluffychat/utils/whatsup_admin.dart';\n")
 ersetze(sv, "            ListTile(\n              leading: const Icon(Icons.dns_outlined),",
-        "            WhatsUpAdmin.settingsTile(context),\n            if (WhatsUpAdmin.showOriginal)\n            ListTile(\n              leading: const Icon(Icons.dns_outlined),")
+        "            WhatsUpAdmin.settingsTile(context),\n            WhatsUpAdmin.versionTile(),\n            if (WhatsUpAdmin.showOriginal)\n            ListTile(\n              leading: const Icon(Icons.dns_outlined),")
 print("Admin-Modus eingesetzt.")
 
 # 8) WhatsUp-Logo statt FluffyChat-Maskottchen, eigener Untertitel
@@ -308,11 +312,11 @@ ersetze(
     "    if (!context.mounted) return;\n"
     "    final whatsupText = whatsupCode != null\n"
     "        ? '$whatsupName lädt dich zu WhatsUp ein, dem privaten, verschlüsselten Messenger.\\n\\n'\n"
-    "            '1. Öffne diesen Link und lege dein Konto an:\\n'\n"
-    "            'https://whatsup-privat.github.io/einladung/?code=$whatsupCode\\n\\n'\n"
-    "            '2. Melde dich in der App an und schreib mir: ${client.userID}'\n"
+    "            'Neu hier? Öffne diesen Link und lege dein Konto an:\\n'\n"
+    "            'https://whatsup-privat.github.io/einladung/?code=$whatsupCode&von=${Uri.encodeComponent(client.userID!)}\\n\\n'\n"
+    "            'Schon dabei? Dann hier direkt zum Chat mit mir:\\n${WhatsUpAdmin.chatLink(client.userID!)}'\n"
     "        : '$whatsupName möchte mit dir auf WhatsUp schreiben.\\n\\n'\n"
-    "            'Für ein Konto brauchst du einen Einladungslink. Meine Adresse in WhatsUp: ${client.userID}';\n"
+    "            'Hier direkt zum Chat mit mir:\\n${WhatsUpAdmin.chatLink(client.userID!)}';\n"
     "    await FluffyShare.share(whatsupText, context);\n"
 )
 ersetze(

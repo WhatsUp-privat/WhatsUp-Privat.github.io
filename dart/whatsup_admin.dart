@@ -6,6 +6,7 @@ import 'package:matrix/matrix.dart';
 import 'package:matrix/matrix.dart' as sdk;
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_html/html.dart' as html;
+import 'whatsup_version.dart';
 
 abstract class WhatsUpAdmin {
   static const Set<String> admins = {'@patmo:5-222-12-174.sslip.io'};
@@ -90,6 +91,37 @@ abstract class WhatsUpAdmin {
       isAdminMode(context) ? null : _einfacheRegeln[ruleId]?.$1;
 
   static String ruleHelp(String ruleId) => _einfacheRegeln[ruleId]?.$2 ?? '';
+
+  /// Link "?chat=@name:server" oeffnet direkt den Chat mit dieser Person.
+  static bool _linkDone = false;
+  static Future<void> openChatFromLink(BuildContext context) async {
+    if (_linkDone) return;
+    _linkDone = true;
+    final loc = html.window.location;
+    final who = Uri.parse(loc.href).queryParameters['chat'];
+    if (who == null || !RegExp(r'^@[^:]+:.+$').hasMatch(who)) return;
+    html.window.history.replaceState(null, '', '/${loc.hash}');
+    final client = Matrix.of(context).client;
+    if (who == client.userID) return;
+    try {
+      final roomId = await client.startDirectChat(who, enableEncryption: true);
+      if (context.mounted) context.go('/rooms/$roomId');
+    } catch (_) {}
+  }
+
+  /// Link zum Weitergeben: fuehrt direkt in den Chat mit mir.
+  static String chatLink(String userId) =>
+      'https://whatsup-privat.github.io/einladung/?von=${Uri.encodeComponent(userId)}';
+
+  static Widget versionTile() => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 4),
+        child: Center(
+          child: Text(
+            'WhatsUp-Version $buildVersion',
+            style: TextStyle(fontSize: 11, color: Color(0xFF9AA1B0)),
+          ),
+        ),
+      );
 
   static Widget settingsTile(BuildContext context) {
     if (!isAdmin(context)) return const SizedBox.shrink();
