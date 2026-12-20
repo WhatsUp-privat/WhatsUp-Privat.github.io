@@ -238,3 +238,26 @@ ersetze("lib/l10n/intl_de.arb", '"appSubtitle": "Sichere [matrix]-Kommunikation"
 ersetze("lib/l10n/intl_en.arb", '"appSubtitle": "Secure [matrix] Communication"',
         '"appSubtitle": "Private, encrypted chat"')
 print("Logo und Untertitel ersetzt.")
+
+# 9) Umfrage-Regeln auf Deutsch, Firebase-Hinweis (nur fuer Android-Apps) weg
+ersetze(
+    "lib/pages/settings_notifications/push_rule_extensions.dart",
+    "      default:\n        return ruleId.split('.').last",
+    "      case '.m.rule.poll_start_one_to_one':\n        return 'Umfrage im Einzelchat';\n"
+    "      case '.m.rule.poll_start':\n        return 'Umfrage in Gruppe';\n"
+    "      case '.m.rule.poll_end_one_to_one':\n        return 'Umfrage beendet (Einzelchat)';\n"
+    "      case '.m.rule.poll_end':\n        return 'Umfrage beendet (Gruppe)';\n"
+    "      default:\n        return ruleId.split('.').last",
+)
+ersetze(
+    "lib/pages/settings_notifications/settings_notifications_view.dart",
+    "                  if (pushService?.firebaseEnabled != true)\n                    ListTile(\n                      title: Text(L10n.of(context).buildDoesNotSupportFirebase),",
+    "                  if (pushService?.firebaseEnabled != true && !kIsWeb)\n                    ListTile(\n                      title: Text(L10n.of(context).buildDoesNotSupportFirebase),",
+)
+if "package:flutter/foundation.dart" not in (src / "lib/pages/settings_notifications/settings_notifications_view.dart").read_text():
+    ersetze(
+        "lib/pages/settings_notifications/settings_notifications_view.dart",
+        "import 'package:fluffychat/utils/whatsup_admin.dart';\n",
+        "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport 'package:flutter/foundation.dart' show kIsWeb;\n",
+    )
+print("Umfrage-Texte und Firebase-Hinweis angepasst.")
