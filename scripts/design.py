@@ -190,7 +190,15 @@ shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_p
 ersetze(
     "lib/pages/chat_list/chat_list.dart",
     "import '../../widgets/matrix.dart';\n",
-    "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_push.dart';\n",
+    "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_push.dart';\n"
+    "import '../../utils/whatsup_admin.dart';\n",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list.dart",
+    "  ).client.rooms.where(getRoomFilterByActiveFilter(activeFilter)).toList();\n",
+    "  ).client.rooms\n"
+    "      .where((r) => !WhatsUpAdmin.hideInList(context, r))\n"
+    "      .where(getRoomFilterByActiveFilter(activeFilter)).toList();\n",
 )
 ersetze(
     "lib/pages/chat_list/chat_list.dart",

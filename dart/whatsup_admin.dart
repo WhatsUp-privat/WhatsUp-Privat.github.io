@@ -2,6 +2,7 @@
 // Hinweis: Das ist eine Sichtsperre fuer die Oberflaeche, kein Sicherheitsmerkmal.
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:matrix/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -18,6 +19,15 @@ abstract class WhatsUpAdmin {
   /// Admin hat den Admin-Modus mit PIN entsperrt (sieht Technik).
   static bool isAdminMode(BuildContext context) =>
       isAdmin(context) && mode.value;
+
+  /// Der technische Admin-Raum des Servers (#admins:...).
+  static bool isServerAdminRoom(Room room) =>
+      room.canonicalAlias.startsWith('#admins:') ||
+      room.getLocalizedDisplayname().endsWith('Admin Room');
+
+  /// In der Chatliste ausblenden, ausser im Admin-Modus.
+  static bool hideInList(BuildContext context, Room room) =>
+      isServerAdminRoom(room) && !isAdminMode(context);
 
   static Widget settingsTile(BuildContext context) {
     if (!isAdmin(context)) return const SizedBox.shrink();
@@ -54,6 +64,14 @@ abstract class WhatsUpAdmin {
               title: const Text('Server-Infos'),
               onTap: () => context.go('/rooms/settings/homeserver'),
             ),
+          if (on)
+            for (final room in Matrix.of(context).client.rooms
+                .where(isServerAdminRoom))
+              ListTile(
+                leading: const Icon(Icons.terminal_outlined),
+                title: const Text('Admin-Raum öffnen'),
+                onTap: () => context.go('/rooms/${room.id}'),
+              ),
         ],
       ),
     );
