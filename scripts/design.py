@@ -322,3 +322,22 @@ ersetze(
     "import '../widgets/matrix.dart';\nimport 'whatsup_admin.dart';\n",
 )
 print("Einladungstext ersetzt.")
+
+# 12) Wiederherstellung verstaendlicher: technisches "Dehydrated Device" ausblenden, Texte klarer
+ersetze(
+    "lib/pages/bootstrap/widgets/restore_bootstrap_view.dart",
+    "            .toList() ??\n        [];\n    return ListView(",
+    "            .where((d) => !'${d.title}'.contains('Dehydrated'))\n"
+    "            .toList() ??\n        [];\n    return ListView(",
+)
+ersetze(
+    "lib/l10n/intl_de.arb",
+    '"passphraseOrKey": "Passwort oder Wiederherstellungsschlüssel"',
+    '"passphraseOrKey": "Sicherungs-Passwort (nicht Login)"',
+)
+ersetze(
+    "lib/l10n/intl_de.arb",
+    '"wrongRecoveryKey": "Entschuldigung ... das scheint nicht der richtige Wiederherstellungsschlüssel zu sein."',
+    '"wrongRecoveryKey": "Das passt nicht. Gemeint ist das Sicherungs-Passwort vom ersten Einrichten oder der lange Wiederherstellungsschlüssel, nicht dein Login-Passwort."',
+)
+print("Wiederherstellung vereinfacht.")
