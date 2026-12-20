@@ -1363,3 +1363,12 @@ ersetze("lib/pages/chat_list/chat_list.dart",
         "      .where((r) => !WhatsUpAdmin.hideInList(context, r))\n"
         "      .where((r) => activeFilter == ActiveFilter.tag || !r.name.startsWith('🛠️ Problem'))\n")
 print("Problem-Chats im eigenen Reiter.")
+
+# 56: Tastatur bleibt nach dem Senden offen (Senden-Knopf nimmt dem Textfeld den Fokus nicht weg)
+ersetze("lib/pages/chat/chat_input_row.dart",
+        "                        : IconButton(\n                            key: Key('send_button'),",
+        "                        : TextFieldTapRegion(child: ExcludeFocus(child: IconButton(\n                            key: Key('send_button'),")
+ersetze("lib/pages/chat/chat_input_row.dart",
+        "                            icon: const Icon(Icons.send_outlined),\n                          ),\n",
+        "                            icon: const Icon(Icons.send_outlined),\n                          ))),\n")
+print("Tastatur bleibt offen.")
