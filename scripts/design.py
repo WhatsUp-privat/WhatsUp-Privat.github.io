@@ -516,7 +516,7 @@ ersetze(
     "    }\n"
     "    // Alle, die WhatsUp nutzen, stehen im unsichtbaren Verzeichnis-Raum: dort per Name suchen\n"
     "    final whatsupTerm = searchTerm.trim().toLowerCase();\n"
-    "    for (final dir in Matrix.of(context).client.rooms.where((r) => r.canonicalAlias.startsWith('#alle:'))) {\n"
+    "    for (final dir in Matrix.of(context).client.rooms.where((r) => WhatsUpAdmin.isAdmin(context) && r.canonicalAlias.startsWith('#alle:'))) {\n"
     "      try {\n"
     "        final members = await dir.requestParticipants();\n"
     "        for (final m in members) {\n"
@@ -527,6 +527,10 @@ ersetze(
     "          profiles.add(Profile(userId: m.id, displayName: m.displayName, avatarUrl: m.avatarUrl));\n"
     "        }\n"
     "      } catch (_) {}\n"
+    "    }\n"
+    "    // Keine Fremden: nur Leute, mit denen man schon schreibt (oder genauer Benutzername)\n"
+    "    if (!WhatsUpAdmin.isAdmin(context)) {\n"
+    "      profiles.removeWhere((p) => !WhatsUpAdmin.bekannt(Matrix.of(context).client, p.userId) && p.userId.split(':').first.substring(1) != whatsupName);\n"
     "    }\n",
 )
 print("Personen-Suche per einfachem Namen eingesetzt.")
@@ -1407,3 +1411,11 @@ _t = (src / "lib/pages/chat/chat.dart").read_text()
 _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_editor.dart';\nimport ", 1)
 (src / "lib/pages/chat/chat.dart").write_text(_t)
 print("Bearbeiten mit echtem Textfeld.")
+
+# 59: Import fuer Kontakt-Filter in der Personensuche
+_f = src / "lib/pages/new_private_chat/new_private_chat.dart"
+_t = _f.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _f.write_text(_t)
+print("Keine Fremden in der Suche.")

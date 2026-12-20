@@ -33,9 +33,21 @@ abstract class WhatsUpAdmin {
   static bool isDirectoryRoom(Room room) =>
       room.canonicalAlias.startsWith('#alle:');
 
-  /// Liste aller Leute, die bei WhatsUp sind (Neuer-Chat-Seite)
+  /// Kennt man diese Person schon? (gemeinsamer Chat ausser dem Verzeichnis, oder Pat)
+  static bool bekannt(Client client, String userId) {
+    if (admins.contains(userId)) return true;
+    for (final r in client.rooms) {
+      if (isDirectoryRoom(r) || r.membership != Membership.join) continue;
+      if (r.directChatMatrixID == userId) return true;
+      if (r.getParticipants().any((u) => u.id == userId)) return true;
+    }
+    return false;
+  }
+
+  /// Liste der Leute (Neuer-Chat-Seite): Pat sieht alle, die anderen nur ihre Kontakte.
   static Widget alleListe(BuildContext context) {
     final client = Matrix.of(context).client;
+    final alle = isAdmin(context);
     Room? verzeichnis;
     for (final r in client.rooms) {
       if (isDirectoryRoom(r)) verzeichnis = r;
@@ -47,6 +59,7 @@ abstract class WhatsUpAdmin {
       builder: (context, snap) {
         final leute = (snap.data ?? [])
             .where((u) => u.id != client.userID && u.membership == Membership.join)
+            .where((u) => alle || bekannt(client, u.id))
             .toList()
           ..sort((a, b) => a.calcDisplayname().toLowerCase().compareTo(b.calcDisplayname().toLowerCase()));
         return Column(
@@ -55,7 +68,7 @@ abstract class WhatsUpAdmin {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 4),
               child: Text(
-                'Alle bei WhatsUp',
+                alle ? 'Alle bei WhatsUp' : 'Deine Kontakte',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.secondary,
                   fontWeight: FontWeight.w800,
@@ -69,7 +82,9 @@ abstract class WhatsUpAdmin {
               )
             else if (leute.isEmpty)
               const ListTile(
-                title: Text('Noch niemand außer dir. Lade Freunde ein!'),
+                title: Text(alle
+                    ? 'Noch niemand außer dir. Lade Freunde ein!'
+                    : 'Noch keine Kontakte. Wer dir seinen WhatsUp-Link oder QR-Code schickt, erscheint hier.'),
               ),
             for (final u in leute)
               ListTile(
