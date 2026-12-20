@@ -34,7 +34,7 @@
     b.addEventListener("click", function () {
       if (nurInfo) { try { localStorage.setItem("whatsup_version_gesehen", String(version)); } catch (e) {} d.remove(); return; }
       try { localStorage.setItem("whatsup_version_gesehen", String(version)); } catch (e) {}
-      b.disabled = true; location.reload();
+      b.disabled = true; frischLaden();
     });
     d.appendChild(b);
     var x = document.createElement("button");
@@ -43,6 +43,20 @@
     x.addEventListener("click", function () { d.remove(); gezeigt = false; geladen = null; });
     d.appendChild(x);
     document.body.appendChild(d);
+  }
+  // Neueste Version laden: App-Zwischenspeicher weg, Dateien frisch holen, neu starten
+  function frischLaden() {
+    var swWeg = ("serviceWorker" in navigator) ? navigator.serviceWorker.getRegistrations().then(function (regs) {
+      return Promise.all(regs.filter(function (r) { var w = r.active || r.waiting || r.installing; return w && /\/app-sw\.js/.test(w.scriptURL); }).map(function (r) { return r.unregister(); }));
+    }).catch(function () {}) : Promise.resolve();
+    var leeren = window.caches ? caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf("whatsup-app-") === 0; }).map(function (k) { return caches.delete(k); }));
+    }).catch(function () {}) : Promise.resolve();
+    Promise.all([swWeg, leeren]).then(function () {
+      return Promise.all(["/", "/index.html", "/flutter_bootstrap.js", "/main.dart.js"].map(function (u) {
+        return fetch(u, { cache: "reload" }).catch(function () {});
+      }));
+    }).then(function () { location.reload(); });
   }
   function pruefen() {
     holen().then(function (r) {
@@ -60,7 +74,7 @@
   // Alte Flutter-Zwischenspeicher entfernen (nicht den Benachrichtigungs-Dienst unter /push/)
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.getRegistrations().then(function (regs) {
-      var alt = regs.filter(function (r) { return !/\/push\/$/.test(r.scope); });
+      var alt = regs.filter(function (r) { var w = r.active || r.waiting || r.installing; return !/\/push\/$/.test(r.scope) && !(w && /\/app-sw\.js/.test(w.scriptURL)); });
       if (!alt.length) return;
       Promise.all(alt.map(function (r) { return r.unregister(); }))
         .then(function () {
@@ -83,18 +97,17 @@
       if (!b.build || b.build === window.WHATSUP_BUILD) return;
       if (sessionStorage.getItem("whatsup_build_versucht") === b.build) return;
       sessionStorage.setItem("whatsup_build_versucht", b.build);
-      var leeren = window.caches ? caches.keys().then(function (ks) {
-        return Promise.all(ks.filter(function (k) { return k !== "whatsup-namen"; }).map(function (k) { return caches.delete(k); }));
-      }) : Promise.resolve();
-      leeren.then(function () {
-        return Promise.all(["/", "/index.html", "/flutter_bootstrap.js", "/main.dart.js"].map(function (u) {
-          return fetch(u, { cache: "reload" }).catch(function () {});
-        }));
-      }).then(function () { location.reload(); });
+      frischLaden();
     }).catch(function () {});
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) adminBuild(); });
   adminBuild();
+  // App-Zwischenspeicher fuer schnellen Start
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/app-sw.js", { scope: "/" }).catch(function () {});
+    });
+  }
   pruefen();
   setInterval(pruefen, 10 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });
