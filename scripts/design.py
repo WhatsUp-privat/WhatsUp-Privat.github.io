@@ -218,3 +218,13 @@ ersetze(sv, "import 'package:fluffychat/widgets/matrix.dart';\n",
 ersetze(sv, "            ListTile(\n              leading: const Icon(Icons.dns_outlined),",
         "            if (WhatsUpAdmin.isAdmin(context))\n            ListTile(\n              leading: const Icon(Icons.dns_outlined),")
 print("Admin-Ansichten eingeschraenkt.")
+
+# 8) WhatsUp-Logo statt FluffyChat-Maskottchen, eigener Untertitel
+logo = pathlib.Path(__file__).resolve().parent.parent / "branding" / "logo_mini.png"
+for name in ("logo_mini.png", "logo_mono_mini.png"):
+    shutil.copy(logo, src / "assets" / "logo" / "mini" / name)
+ersetze("lib/l10n/intl_de.arb", '"appSubtitle": "Sichere [matrix]-Kommunikation"',
+        '"appSubtitle": "Privat und verschlüsselt chatten"')
+ersetze("lib/l10n/intl_en.arb", '"appSubtitle": "Secure [matrix] Communication"',
+        '"appSubtitle": "Private, encrypted chat"')
+print("Logo und Untertitel ersetzt.")
