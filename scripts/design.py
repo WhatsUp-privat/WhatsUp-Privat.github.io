@@ -584,3 +584,87 @@ ersetze("lib/utils/matrix_live_kit_calls/matrix_live_kit_call.dart",
         "  // ignore: unused_element\n"
         "  Future<List<String>> _originalLiveKitServiceUrls() async {\n    final wellKnown = await getWellknown();\n")
 print("Anruf-Server eingetragen.")
+
+# 30) "Neuer Chat"-Knopf: kleiner, Karbon-Look mit Goldkante wie die Chat-Karten
+(src / "lib/pages/chat_list/start_chat_fab.dart").write_text('''import 'package:fluffychat/config/themes.dart';
+import 'package:fluffychat/l10n/l10n.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class StartChatFab extends StatelessWidget {
+  final bool extended;
+  const StartChatFab({this.extended = false, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(22));
+    return Hero(
+      tag: 'start_chat_fab',
+      child: Container(
+        padding: const EdgeInsets.only(top: 1.5),
+        decoration: const BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0, 0.35],
+            colors: [Color(0xD9D9A650), Color(0xFF17191E)],
+          ),
+          boxShadow: [
+            BoxShadow(color: Color(0x73000000), blurRadius: 16, offset: Offset(0, 6)),
+          ],
+        ),
+        child: Material(
+          color: const Color(0xFF17191E),
+          borderRadius: radius,
+          clipBehavior: Clip.hardEdge,
+          child: Ink(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/whatsup_carbon.png'),
+                repeat: ImageRepeat.repeat,
+                scale: 2,
+              ),
+            ),
+            child: InkWell(
+              onTap: () => context.go('/rooms/newprivatechat'),
+              child: SizedBox(
+                height: 42,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: extended ? 16 : 11),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.edit_square, size: 19, color: Color(0xFFD9A650)),
+                      AnimatedSize(
+                        alignment: Alignment.centerLeft,
+                        duration: FluffyThemes.animationDuration,
+                        curve: FluffyThemes.animationCurve,
+                        child: extended
+                            ? Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: Text(
+                                  L10n.of(context).newChat,
+                                  style: const TextStyle(
+                                    fontFamily: 'Nunito',
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14,
+                                    color: Color(0xFFF1F3F8),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+''')
+print("Neuer-Chat-Knopf im Karbon-Look.")
