@@ -29,6 +29,13 @@ abstract class WhatsUpAdmin {
   static bool hideInList(BuildContext context, Room room) =>
       isServerAdminRoom(room) && !isAdminMode(context);
 
+  /// "?"-Knopf, der die Hilfe an der passenden Stelle oeffnet.
+  static Widget helpButton(String abschnitt) => IconButton(
+        icon: const Icon(Icons.help_outline),
+        tooltip: 'Hilfe',
+        onPressed: () => html.window.location.href = '/hilfe/#$abschnitt',
+      );
+
   static Widget settingsTile(BuildContext context) {
     if (!isAdmin(context)) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(

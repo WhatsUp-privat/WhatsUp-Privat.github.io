@@ -381,3 +381,35 @@ ersetze(
     "    if (WhatsUpAdmin.showOriginal &&\n        client.userDeviceKeys[client.userID!]!.deviceKeys.values.any(\n",
 )
 print("Geraete-Warnung abgeschaltet.")
+
+# 16) Sicherheit: Technik (Schluessel teilen, Schluessel, Dehydrieren) nur im Admin-Modus
+sv = "lib/pages/settings_security/settings_security_view.dart"
+ersetze(sv, "import 'package:fluffychat/widgets/matrix.dart';\n",
+        "import 'package:fluffychat/widgets/matrix.dart';\nimport 'package:fluffychat/utils/whatsup_admin.dart';\n")
+ersetze(sv, "                  Divider(color: theme.dividerColor),\n                  ListTile(\n                    title: Text(\n                      L10n.of(context).shareKeysWith,",
+        "                  if (WhatsUpAdmin.isAdminMode(context))\n                  Divider(color: theme.dividerColor),\n"
+        "                  if (WhatsUpAdmin.isAdminMode(context))\n                  ListTile(\n                    title: Text(\n                      L10n.of(context).shareKeysWith,")
+ersetze(sv, "                  ListTile(\n                    title: Material(",
+        "                  if (WhatsUpAdmin.isAdminMode(context))\n                  ListTile(\n                    title: Material(")
+ersetze(sv, "                  if (publicMasterKey != null)\n",
+        "                  if (publicMasterKey != null && WhatsUpAdmin.isAdminMode(context))\n")
+ersetze(sv, "                  ListTile(\n                    title: Text(L10n.of(context).deviceIdentityKey),",
+        "                  if (WhatsUpAdmin.isAdminMode(context))\n                  ListTile(\n                    title: Text(L10n.of(context).deviceIdentityKey),")
+ersetze(sv, "                  ListTile(\n                    iconColor: Colors.orange,",
+        "                  if (WhatsUpAdmin.isAdminMode(context))\n                  ListTile(\n                    iconColor: Colors.orange,")
+
+# 17) "?" oben rechts in den Einstellungen -> passende Stelle der Hilfe
+for datei, titel, abschnitt in [
+    ("lib/pages/settings/settings_view.dart", "settings", "einstellungen"),
+    ("lib/pages/settings_security/settings_security_view.dart", "security", "sicherheit"),
+    ("lib/pages/settings_notifications/settings_notifications_view.dart", "notifications", "benachrichtigungen"),
+]:
+    t = (src / datei).read_text()
+    if "whatsup_admin.dart" not in t:
+        t = t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    alt = "        title: Text(L10n.of(context).%s),\n" % titel
+    if t.count(alt) != 1:
+        sys.exit("Hilfe-Knopf: Anker nicht gefunden in " + datei)
+    t = t.replace(alt, alt + "        actions: [WhatsUpAdmin.helpButton('%s')],\n" % abschnitt)
+    (src / datei).write_text(t)
+print("Hilfe-Knoepfe und Sicherheits-Ansicht angepasst.")
