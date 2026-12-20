@@ -852,3 +852,20 @@ _t = _m.read_text()
 _t = _t.replace("import 'package:file_picker/file_picker.dart';\n", "import 'package:file_picker/file_picker.dart';\nimport 'package:flutter/foundation.dart';\n", 1)
 _m.write_text(_t)
 print("Selbstloeschen, Album-Speichern und HD eingesetzt.")
+
+# 35) Stil-Seite: Hell/Dunkel und Farbkreise ausblenden (WhatsUp hat ein festes Design)
+_v = "lib/pages/settings_style/settings_style_view.dart"
+ersetze(_v,
+        "            Padding(\n              padding: const EdgeInsets.all(12.0),\n              child: SegmentedButton<ThemeMode>(\n",
+        "            if (WhatsUpAdmin.showOriginal) ...[\n"
+        "            Padding(\n              padding: const EdgeInsets.all(12.0),\n              child: SegmentedButton<ThemeMode>(\n")
+ersetze(_v,
+        "            Divider(color: theme.dividerColor),\n            ListTile(\n              title: Text(\n                L10n.of(context).messagesStyle,\n",
+        "            ],\n"
+        "            ListTile(\n              title: Text(\n                L10n.of(context).messagesStyle,\n")
+_m = src / _v
+_t = _m.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _m.write_text(_t)
+print("Stil-Seite vereinfacht.")
