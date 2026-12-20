@@ -1384,3 +1384,26 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     (src / _f).write_text(_t)
 print("Konto hinzufuegen nur Admin.")
+
+# 58: Bearbeiten im Web mit echtem Textfeld (Cursor laesst sich normal setzen)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_editor.dart",
+            src / "lib" / "utils" / "whatsup_editor.dart")
+ersetze("lib/pages/chat/chat.dart",
+        "  void editSelectedEventAction() {\n    _startEditingEvent(selectedEvents.first, clearSelection: true);\n  }\n",
+        "  void editSelectedEventAction() {\n    _startEditingEvent(selectedEvents.first, clearSelection: true);\n"
+        "    if (kIsWeb) {\n"
+        "      inputFocus.unfocus();\n"
+        "      WhatsUpEditor.oeffnen(\n"
+        "        sendController.text,\n"
+        "        speichern: (t) {\n"
+        "          sendController.text = t;\n"
+        "          send();\n"
+        "        },\n"
+        "        abbrechen: cancelReplyEventAction,\n"
+        "      );\n"
+        "    }\n"
+        "  }\n")
+_t = (src / "lib/pages/chat/chat.dart").read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_editor.dart';\nimport ", 1)
+(src / "lib/pages/chat/chat.dart").write_text(_t)
+print("Bearbeiten mit echtem Textfeld.")
