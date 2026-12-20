@@ -1,6 +1,7 @@
 // WhatsUp: "Problem melden" - schickt eine verschluesselte Nachricht an Pat
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:matrix/matrix.dart';
 import 'package:universal_html/html.dart' as html;
 import 'whatsup_version.dart';
 
