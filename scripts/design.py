@@ -586,7 +586,12 @@ ersetze("lib/utils/matrix_live_kit_calls/matrix_live_kit_call.dart",
 print("Anruf-Server eingetragen.")
 
 # 30) "Neuer Chat"-Knopf: kleiner, Karbon-Look mit Goldkante wie die Chat-Karten
-(src / "lib/pages/chat_list/start_chat_fab.dart").write_text('''import 'package:fluffychat/config/themes.dart';
+(src / "lib/pages/chat_list/start_chat_fab.dart").write_text('''// SPDX-FileCopyrightText: 2019-Present Christian Kußowski
+// SPDX-FileCopyrightText: 2019-Present Contributors to FluffyChat
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:fluffychat/config/themes.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
