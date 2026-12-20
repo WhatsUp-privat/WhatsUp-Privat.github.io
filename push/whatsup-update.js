@@ -35,6 +35,25 @@
       if (r.version > geladen) banner(r.text || "Neue Version von WhatsUp ist da.");
     }).catch(function () {});
   }
+  // Alte Flutter-Zwischenspeicher entfernen (nicht den Benachrichtigungs-Dienst unter /push/)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      var alt = regs.filter(function (r) { return !/\/push\/$/.test(r.scope); });
+      if (!alt.length) return;
+      Promise.all(alt.map(function (r) { return r.unregister(); }))
+        .then(function () {
+          return window.caches ? caches.keys().then(function (ks) {
+            return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+          }) : null;
+        })
+        .then(function () {
+          if (!sessionStorage.getItem("whatsup_sw_weg")) {
+            sessionStorage.setItem("whatsup_sw_weg", "1");
+            location.reload();
+          }
+        });
+    });
+  }
   pruefen();
   setInterval(pruefen, 10 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });

@@ -474,3 +474,11 @@ ersetze(
     "    }\n",
 )
 print("Personen-Suche per einfachem Namen eingesetzt.")
+
+# 23) Kein Flutter-Service-Worker: der hielt alte Versionen auf dem iPhone fest
+ersetze(
+    "web/index.html",
+    "        serviceWorker: {\n          serviceWorkerVersion: {{flutter_service_worker_version}},\n        },\n",
+    "",
+)
+print("Flutter-Service-Worker abgeschaltet.")
