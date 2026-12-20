@@ -1348,3 +1348,12 @@ _t = _t.replace("import 'package:fluffychat/widgets/fluffy_chat_app.dart';\n",
                 "import 'package:fluffychat/widgets/fluffy_chat_app.dart';\nimport 'package:fluffychat/widgets/matrix.dart';\n", 1)
 (src / "lib/utils/error_reporter.dart").write_text(_t)
 print("Fehlerbericht geht an Pat.")
+
+# 53: "Problem melden" in den Einstellungen
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_problem.dart",
+            src / "lib" / "utils" / "whatsup_problem.dart")
+ersetze("lib/pages/settings/settings_view.dart", "            const WhatsUpBackupTile(),\n",
+        "            const WhatsUpBackupTile(),\n            WhatsUpProblem.tile(context),\n")
+ersetze("lib/pages/settings/settings_view.dart", "import 'package:fluffychat/utils/whatsup_backup.dart';\n",
+        "import 'package:fluffychat/utils/whatsup_backup.dart';\nimport 'package:fluffychat/utils/whatsup_problem.dart';\n")
+print("Problem melden eingesetzt.")
