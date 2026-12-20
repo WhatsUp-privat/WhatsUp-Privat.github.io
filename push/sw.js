@@ -1,5 +1,5 @@
 // WhatsUp: zeigt Benachrichtigungen an, auch wenn die App geschlossen ist.
-// Stand: 2026-12-20b
+// Stand: 2026-12-20c
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
@@ -8,8 +8,18 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
   const n = Number(d.unread) || 1;
   e.waitUntil((async () => {
-    const wer = d.sender_name || "WhatsUp";
-    const gruppe = d.room_name && d.room_name !== d.sender_name ? d.room_name : null;
+    let chat = null;
+    try {
+      const r = await caches.match("/push/chatnamen.json");
+      if (r && d.room_id) chat = (await r.json())[d.room_id] || null;
+    } catch (_) {}
+    let wer = d.sender_name || null;
+    let gruppe = d.room_name && d.room_name !== d.sender_name ? d.room_name : null;
+    if (chat) {
+      if (chat.g) { gruppe = gruppe || chat.n; } else { wer = wer || chat.n; gruppe = null; }
+    }
+    if (!wer && gruppe) { wer = gruppe; gruppe = null; }
+    wer = wer || "WhatsUp";
     await self.registration.showNotification(gruppe ? wer + " in " + gruppe : wer, {
       body: "Neue Nachricht",
       icon: "/branding/icon-192.png",

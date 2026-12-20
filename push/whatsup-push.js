@@ -105,4 +105,19 @@
   }
   abzeichenWeg();
   document.addEventListener("visibilitychange", abzeichenWeg);
+
+  // Chatnamen fuer Benachrichtigungen bereitstellen (bleiben nur auf diesem Geraet)
+  var letzteNamen = "";
+  function namenAblegen() {
+    try {
+      var j = localStorage.getItem("whatsup_chatnamen") || "";
+      if (!j || j === letzteNamen || !window.caches) return;
+      letzteNamen = j;
+      caches.open("whatsup-namen").then(function (c) {
+        return c.put("/push/chatnamen.json", new Response(j, { headers: { "Content-Type": "application/json" } }));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  setInterval(namenAblegen, 10000);
+  setTimeout(namenAblegen, 4000);
 })();

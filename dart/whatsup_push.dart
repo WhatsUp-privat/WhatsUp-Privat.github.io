@@ -1,6 +1,7 @@
 // WhatsUp: meldet das Geraet beim Matrix-Server fuer Benachrichtigungen an.
 // Den Push-Schluessel legt push/whatsup-push.js in localStorage ab.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:matrix/matrix.dart';
 import 'package:universal_html/html.dart' as html;
@@ -20,8 +21,30 @@ abstract class WhatsUpPush {
     );
   }
 
+  static int _tick = 0;
+
+  // Chatnamen nur lokal ablegen, damit die Benachrichtigung zeigt, wer schreibt
+  static void _namen(Client client) {
+    try {
+      final map = <String, Object>{};
+      for (final room in client.rooms) {
+        if (room.membership != Membership.join) continue;
+        map[room.id] = {
+          'n': room.getLocalizedDisplayname(),
+          'g': !room.isDirectChat,
+        };
+      }
+      final j = jsonEncode(map);
+      if (html.window.localStorage['whatsup_chatnamen'] != j) {
+        html.window.localStorage['whatsup_chatnamen'] = j;
+      }
+    } catch (_) {}
+  }
+
   static Future<void> _check(Client client) async {
-    if (_busy || !client.isLogged()) return;
+    if (!client.isLogged()) return;
+    if (_tick++ % 6 == 0) _namen(client);
+    if (_busy) return;
     final key = html.window.localStorage['whatsup_push_id'];
     if (key == null || key.isEmpty) return;
     final doneKey = 'whatsup_pusher_v2_${client.userID}_${client.deviceID}';

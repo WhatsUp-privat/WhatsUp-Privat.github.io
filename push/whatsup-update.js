@@ -43,7 +43,7 @@
       Promise.all(alt.map(function (r) { return r.unregister(); }))
         .then(function () {
           return window.caches ? caches.keys().then(function (ks) {
-            return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            return Promise.all(ks.filter(function (k) { return k !== "whatsup-namen"; }).map(function (k) { return caches.delete(k); }));
           }) : null;
         })
         .then(function () {
