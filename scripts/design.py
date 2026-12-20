@@ -1180,3 +1180,58 @@ ersetze(
     "...ActiveFilter.values\n                            .where((filter) => filter == ActiveFilter.allChats)",
 )
 print("Filterknoepfe oben nur noch fuer Ordner.")
+
+# 48: Profilbild oben weg, stattdessen bei "Du" in der Leiste (oeffnet dasselbe Menue)
+ersetze(
+    "lib/pages/chat_list/client_chooser_button.dart",
+    "  const ClientChooserButton(this.controller, {super.key});",
+    "  final bool inLeiste;\n  const ClientChooserButton(this.controller, {super.key, this.inLeiste = false});",
+)
+ersetze(
+    "lib/pages/chat_list/client_chooser_button.dart",
+    """          icon: Avatar(
+            mxContent: snapshot.data?.avatarUrl,
+            name: snapshot.data?.displayName ?? client?.userID?.localpart,
+            size: 32,
+          ),""",
+    """          position: inLeiste ? PopupMenuPosition.over : null,
+          padding: inLeiste ? EdgeInsets.zero : const EdgeInsets.all(8),
+          icon: inLeiste ? null : Avatar(
+            mxContent: snapshot.data?.avatarUrl,
+            name: snapshot.data?.displayName ?? client?.userID?.localpart,
+            size: 32,
+          ),
+          child: !inLeiste ? null : Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Avatar(
+                mxContent: snapshot.data?.avatarUrl,
+                name: snapshot.data?.displayName ?? client?.userID?.localpart,
+                size: 26,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Du',
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 7),
+            ],
+          ),""",
+)
+ersetze(
+    "lib/pages/chat_list/client_chooser_button.dart",
+    "        borderRadius: BorderRadius.circular(99),",
+    "        borderRadius: BorderRadius.circular(inLeiste ? 16 : 99),",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list_header.dart",
+    ": SizedBox(width: 0, child: ClientChooserButton(controller)),",
+    ": isColumnMode ? SizedBox(width: 0, child: ClientChooserButton(controller)) : const SizedBox.shrink(),",
+)
+print("Profilbild jetzt bei Du unten.")

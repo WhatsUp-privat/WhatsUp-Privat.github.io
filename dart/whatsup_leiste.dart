@@ -1,5 +1,6 @@
 // WhatsUp: schwebende Leiste unten (Karbon, Goldkante, aktiver Punkt blau mit Strich)
 import 'package:fluffychat/pages/chat_list/chat_list.dart';
+import 'package:fluffychat/pages/chat_list/client_chooser_button.dart';
 import 'package:fluffychat/utils/fluffy_share.dart';
 import 'package:fluffychat/utils/whatsup_namen.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -89,11 +90,8 @@ class WhatsUpLeiste extends StatelessWidget {
                       aktiv: false,
                       onTap: () => FluffyShare.shareInviteLink(context),
                     ),
-                    _Punkt(
-                      icon: Icons.person_outline,
-                      label: 'Du',
-                      aktiv: false,
-                      onTap: () => context.go('/rooms/settings'),
+                    Expanded(
+                      child: ClientChooserButton(controller, inLeiste: true),
                     ),
                   ],
                 ),
