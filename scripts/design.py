@@ -365,18 +365,24 @@ print("Automatische Verschluesselungs-Einrichtung eingesetzt.")
 # 14) Feine Karbon-Struktur nur auf den Karten (wie sQueeze)
 shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "branding" / "carbon.png",
             src / "assets" / "whatsup_carbon.png")
+# Karbon als Hintergrund der Karte (Ink), damit Bilder und Texte darueber frei bleiben
 ersetze(
     "lib/pages/chat_list/chat_list_item.dart",
-    "        padding: const EdgeInsets.only(top: 1.5),\n",
-    "        padding: const EdgeInsets.only(top: 1.5),\n"
-    "        foregroundDecoration: BoxDecoration(\n"
-    "          borderRadius: BorderRadius.circular(AppConfig.borderRadius),\n"
-    "          image: const DecorationImage(\n"
+    "        child: FutureBuilder(\n          future: room.name.isEmpty ? room.loadHeroUsers() : null,\n",
+    "        child: Ink(\n"
+    "        decoration: const BoxDecoration(\n"
+    "          image: DecorationImage(\n"
     "            image: AssetImage('assets/whatsup_carbon.png'),\n"
     "            repeat: ImageRepeat.repeat,\n"
     "            scale: 2,\n"
     "          ),\n"
-    "        ),\n",
+    "        ),\n"
+    "        child: FutureBuilder(\n          future: room.name.isEmpty ? room.loadHeroUsers() : null,\n",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list_item.dart",
+    "      ),\n      ),\n    );\n  }\n}",
+    "      ),\n      ),\n      ),\n    );\n  }\n}",
 )
 print("Karbon-Struktur auf Karten eingesetzt.")
 
