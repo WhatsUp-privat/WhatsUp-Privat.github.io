@@ -756,3 +756,99 @@ _t = _m.read_text()
 _t = _t.replace("import 'dart:convert';\n", "import 'dart:async';\nimport 'dart:convert';\n\nimport 'package:fluffychat/utils/whatsup_push.dart';\n", 1)
 _m.write_text(_t)
 print("Anruf-Klingeln eingesetzt.")
+
+# 34) Selbstloeschende Nachrichten, Fotos ins Album sichern, Bilder immer in HD
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_verschwinden.dart",
+            src / "lib" / "utils" / "whatsup_verschwinden.dart")
+_d = "lib/pages/chat_details/chat_details_view.dart"
+ersetze(_d,
+        "                        if (!room.isDirectChat) ...[\n                          Divider(color: theme.dividerColor),\n",
+        "                        WhatsUpVerschwinden.tile(context, room),\n"
+        "                        if (!room.isDirectChat) ...[\n                          Divider(color: theme.dividerColor),\n")
+_m = src / _d
+_t = _m.read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_verschwinden.dart';\nimport ", 1)
+_m.write_text(_t)
+
+_f = "lib/utils/matrix_sdk_extensions/filtered_timeline_extension.dart"
+ersetze(_f,
+        "      !isKnownHiddenStates &&\n",
+        "      !isKnownHiddenStates &&\n"
+        "      // WhatsUp: abgelaufene und (bei selbstloeschenden Chats) geloeschte Nachrichten ausblenden\n"
+        "      !WhatsUpVerschwinden.abgelaufen(this) &&\n"
+        "      !(redacted && WhatsUpVerschwinden.aktiv(room)) &&\n"
+        "      type != WhatsUpVerschwinden.typ &&\n")
+_m = src / _f
+_t = _m.read_text()
+_t = _t.replace("import 'package:matrix/matrix.dart';\n", "import 'package:fluffychat/utils/whatsup_verschwinden.dart';\nimport 'package:matrix/matrix.dart';\n", 1)
+_m.write_text(_t)
+
+ersetze("lib/pages/chat_list/chat_list.dart",
+        "        WhatsUpPush.start(Matrix.of(context).client);\n",
+        "        WhatsUpPush.start(Matrix.of(context).client);\n"
+        "        WhatsUpVerschwinden.start(Matrix.of(context).client);\n")
+_m = src / "lib/pages/chat_list/chat_list.dart"
+_t = _m.read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_verschwinden.dart';\nimport ", 1)
+_m.write_text(_t)
+
+# Bilder und Videos immer in Originalqualitaet (HD) senden
+ersetze("lib/pages/chat/send_file_dialog.dart", "  bool compress = true;\n", "  bool compress = false;\n")
+
+# Speichern im Browser: Teilen-Menue des Handys (dort "Bild sichern" / "Video sichern")
+_s = "lib/utils/matrix_sdk_extensions/matrix_file_extension.dart"
+ersetze(_s,
+        "  Future<void> save(BuildContext context) async {\n",
+        "  Future<void> save(BuildContext context) async {\n"
+        "    if (kIsWeb &&\n"
+        "        (mimeType.startsWith('image/') || mimeType.startsWith('video/') ||\n"
+        "            this is MatrixImageFile || this is MatrixVideoFile)) {\n"
+        "      final datei = XFile.fromData(bytes, name: name, mimeType: mimeType);\n"
+        "      Future<void> teilen() => SharePlus.instance.share(\n"
+        "        ShareParams(\n"
+        "          files: [datei],\n"
+        "          downloadFallbackEnabled: false,\n"
+        "          mailToFallbackEnabled: false,\n"
+        "        ),\n"
+        "      );\n"
+        "      try {\n"
+        "        await teilen();\n"
+        "        return;\n"
+        "      } catch (_) {}\n"
+        "      if (!context.mounted) return;\n"
+        "      final video = mimeType.startsWith('video/') || this is MatrixVideoFile;\n"
+        "      final ok = await showDialog<bool>(\n"
+        "        context: context,\n"
+        "        builder: (c) => AlertDialog(\n"
+        "          title: Text(video ? 'Video sichern' : 'Bild sichern'),\n"
+        "          content: Text(\n"
+        "            'Tippe auf Sichern und dann im Menü auf „${video ? 'Video' : 'Bild'} sichern“. '\n"
+        "            'Dann ist es in deinen Fotos.',\n"
+        "          ),\n"
+        "          actions: [\n"
+        "            TextButton(\n"
+        "              onPressed: () => Navigator.of(c).pop(false),\n"
+        "              child: const Text('Als Datei'),\n"
+        "            ),\n"
+        "            FilledButton(\n"
+        "              onPressed: () async {\n"
+        "                var geklappt = true;\n"
+        "                try {\n"
+        "                  await teilen();\n"
+        "                } catch (_) {\n"
+        "                  geklappt = false;\n"
+        "                }\n"
+        "                if (c.mounted) Navigator.of(c).pop(geklappt);\n"
+        "              },\n"
+        "              child: const Text('Sichern'),\n"
+        "            ),\n"
+        "          ],\n"
+        "        ),\n"
+        "      );\n"
+        "      if (ok == true || ok == null || !context.mounted) return;\n"
+        "    }\n")
+_m = src / _s
+_t = _m.read_text()
+_t = _t.replace("import 'package:file_picker/file_picker.dart';\n", "import 'package:file_picker/file_picker.dart';\nimport 'package:flutter/foundation.dart';\n", 1)
+_m.write_text(_t)
+print("Selbstloeschen, Album-Speichern und HD eingesetzt.")
