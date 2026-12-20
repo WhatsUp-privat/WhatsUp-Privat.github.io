@@ -3,6 +3,8 @@
 // Abfrage, das Geraet startet frisch (alte Nachrichten bleiben auf dem alten).
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
+import 'package:matrix/encryption.dart';
+import 'package:matrix/matrix.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WhatsUpAutoBackup extends StatefulWidget {
