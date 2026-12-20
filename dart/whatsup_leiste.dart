@@ -64,6 +64,7 @@ class WhatsUpLeiste extends StatelessWidget {
                     _Punkt(
                       icon: Icons.chat_bubble_outline,
                       label: 'Chats',
+                      zahl: true,
                       aktiv: f == ActiveFilter.allChats || f == ActiveFilter.messages,
                       onTap: () => controller.setActiveFilter(ActiveFilter.allChats, null),
                     ),
@@ -162,7 +163,9 @@ class _Punkt extends StatelessWidget {
   final String label;
   final bool aktiv;
   final VoidCallback onTap;
+  final bool zahl;
   const _Punkt({
+    this.zahl = false,
     required this.icon,
     required this.label,
     required this.aktiv,
@@ -180,7 +183,19 @@ class _Punkt extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: farbe, size: 24),
+            zahl
+                ? Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(icon, color: farbe, size: 24),
+                      Positioned(
+                        right: -14,
+                        top: -7,
+                        child: _GesamtZahl(),
+                      ),
+                    ],
+                  )
+                : Icon(icon, color: farbe, size: 24),
             const SizedBox(height: 3),
             Text(
               label,
@@ -207,6 +222,45 @@ class _Punkt extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+// Gesamtzahl ungelesener Nachrichten als blaue Blase (wie WhatsApp)
+class _GesamtZahl extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final client = Matrix.of(context).client;
+    return StreamBuilder(
+      stream: client.onSync.stream,
+      builder: (context, _) {
+        var n = 0;
+        for (final r in client.rooms) {
+          if (r.membership.name == 'join') n += r.notificationCount;
+        }
+        if (n == 0) return const SizedBox.shrink();
+        final text = n > 99 ? '99+' : '$n';
+        return Container(
+          constraints: const BoxConstraints(minWidth: 20),
+          height: 20,
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFF6D8BFF),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+              color: Color(0xFFFFFFFF),
+            ),
+          ),
+        );
+      },
     );
   }
 }
