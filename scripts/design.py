@@ -1356,3 +1356,10 @@ ersetze("lib/utils/platform_infos.dart",
 ersetze("lib/utils/platform_infos.dart", "import 'package:fluffychat/l10n/l10n.dart';\n",
         "import 'package:fluffychat/l10n/l10n.dart';\nimport 'package:fluffychat/utils/whatsup_admin.dart';\n")
 print("Ueber-Fenster entschaerft.")
+
+# 55: Problem-Chats nur im eigenen Reiter "🛠️ Probleme", nicht bei den normalen Chats
+ersetze("lib/pages/chat_list/chat_list.dart",
+        "      .where((r) => !WhatsUpAdmin.hideInList(context, r))\n",
+        "      .where((r) => !WhatsUpAdmin.hideInList(context, r))\n"
+        "      .where((r) => activeFilter == ActiveFilter.tag || !r.name.startsWith('🛠️ Problem'))\n")
+print("Problem-Chats im eigenen Reiter.")

@@ -53,6 +53,9 @@ class WhatsUpProblem {
     try {
       if (client.userID == _pat(client)) return true;
       final raum = await _raum(client);
+      if (!raum.tags.containsKey(_ordner)) {
+        await raum.addTag(_ordner).catchError((_) {});
+      }
       await raum.sendTextEvent(nachricht);
       return true;
     } catch (e) {
