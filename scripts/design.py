@@ -994,3 +994,54 @@ _m.write_text(_m.read_text() + "\n// Anzahl der mitgelieferten WhatsUp-Hintergru
 _anz = len(list((pathlib.Path(__file__).resolve().parent.parent / "hintergruende").glob("*-klein.jpg")))
 _m.write_text(_m.read_text().replace("__ANZAHL__", str(_anz)))
 print(f"Hintergrund-Auswahl mit {_anz} Bildern eingesetzt.")
+
+# 38) Chat-Einstellungen: Technik ausblenden, sinnvolle feste Werte fuer alle
+_c = "lib/pages/settings_chat/settings_chat_view.dart"
+ersetze(_c,
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).formattedMessages,\n",
+        "              if (WhatsUpAdmin.showOriginal)\n"
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).formattedMessages,\n")
+ersetze(_c,
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).hideRoomsInSpaces,\n",
+        "              if (WhatsUpAdmin.showOriginal)\n"
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).hideRoomsInSpaces,\n")
+ersetze(_c,
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).hideInvalidOrUnknownMessageFormats,\n",
+        "              if (WhatsUpAdmin.showOriginal)\n"
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).hideInvalidOrUnknownMessageFormats,\n")
+ersetze(_c,
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).sendOnEnter,\n",
+        "              if (WhatsUpAdmin.showOriginal)\n"
+        "              SettingsSwitchListTile.adaptive(\n                title: L10n.of(context).sendOnEnter,\n")
+_m = src / _c
+_t = _m.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _m.write_text(_t)
+ersetze("lib/config/setting_keys.dart",
+        "    if (store.getBool(AppSettings.sendOnEnter.key) == null) {\n"
+        "      await store.setBool(AppSettings.sendOnEnter.key, !PlatformInfos.isMobile);\n"
+        "    }\n"
+        "    if (store.getBool(AppSettings.doubleTapToReact.key) == null) {\n"
+        "      await store.setBool(\n"
+        "        AppSettings.doubleTapToReact.key,\n"
+        "        PlatformInfos.isMobile,\n"
+        "      );\n"
+        "    }\n",
+        "    if (kIsWeb) {\n"
+        "      // WhatsUp: am Handy-Browser Enter = neue Zeile, Technik-Eintraege ausblenden\n"
+        "      await store.setBool(AppSettings.sendOnEnter.key, false);\n"
+        "      await store.setBool(AppSettings.hideUnknownEvents.key, true);\n"
+        "      await store.setBool(AppSettings.renderHtml.key, true);\n"
+        "      await store.setBool(AppSettings.hideRoomsInSpaces.key, false);\n"
+        "    }\n"
+        "    if (store.getBool(AppSettings.sendOnEnter.key) == null) {\n"
+        "      await store.setBool(AppSettings.sendOnEnter.key, !PlatformInfos.isMobile);\n"
+        "    }\n"
+        "    if (store.getBool(AppSettings.doubleTapToReact.key) == null) {\n"
+        "      await store.setBool(\n"
+        "        AppSettings.doubleTapToReact.key,\n"
+        "        PlatformInfos.isMobile || kIsWeb,\n"
+        "      );\n"
+        "    }\n")
+print("Chat-Einstellungen vereinfacht.")
