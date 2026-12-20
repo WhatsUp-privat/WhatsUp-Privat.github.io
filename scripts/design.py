@@ -214,8 +214,6 @@ shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_a
 nv = "lib/pages/settings_notifications/settings_notifications_view.dart"
 ersetze(nv, "import '../../widgets/matrix.dart';\n",
         "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_admin.dart';\n")
-ersetze(nv, "                  if (pushRules != null)\n",
-        "                  if (pushRules != null && WhatsUpAdmin.isAdmin(context))\n")
 ersetze(nv, "                          subtitle: Text.rich(",
         "                          subtitle: !WhatsUpAdmin.isAdminMode(context) ? null : Text.rich(")
 ersetze(nv, "                  ListTile(\n                    title: Text(\n                      L10n.of(context).devices,",
