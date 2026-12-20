@@ -720,3 +720,17 @@ ersetze("lib/utils/fluffy_share.dart",
         "    }\n"
         "    if (PlatformInfos.isMobile && !copyOnly) {\n")
 print("Teilen-Menue im Browser eingesetzt.")
+
+# 32) Anruf-Seite: X zum Schliessen oben links, Beta-Hinweis durch kurze Anleitung ersetzt
+ersetze("lib/pages/call/call_page.dart",
+        "                leading: viewModel.startTime == null\n                    ? null\n",
+        "                leading: viewModel.startTime == null\n"
+        "                    ? IconButton(\n"
+        "                        icon: const Icon(Icons.close),\n"
+        "                        tooltip: 'Schließen',\n"
+        "                        onPressed: () => viewModel.close(context),\n"
+        "                      )\n")
+ersetze("lib/pages/call/call_page.dart",
+        "                                    L10n.of(context).videoCallsBetaWarning,\n",
+        "                                    'Tippe auf „Anrufen“. Zurück mit ✕ oben links oder dem roten Knopf.',\n")
+print("Anruf-Seite: X und Anleitung.")
