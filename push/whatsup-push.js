@@ -2,7 +2,7 @@
 // Die App (Dart) liest danach localStorage.whatsup_push_id und meldet das Geraet beim Server an.
 (function () {
   "use strict";
-  var GATEWAY = "https://5-222-12-174.sslip.io";
+  var GATEWAY = "https://5-75-152-158.sslip.io";
   var ls = window.localStorage;
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var standalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;

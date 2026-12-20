@@ -1,0 +1,11 @@
+__DOMAIN__ {
+    handle /push/* {
+        reverse_proxy push:8080
+    }
+    handle /_matrix/push/* {
+        reverse_proxy push:8080
+    }
+    handle {
+        respond "WhatsUp-Push" 200
+    }
+}
