@@ -1108,3 +1108,22 @@ ersetze("lib/widgets/qr_code_viewer.dart",
         "                  if (WhatsUpAdmin.showOriginal)\n"
         "                  SelectableText(\n                    content,\n")
 print("QR-Beschreibung eingesetzt.")
+
+# 43) Schwebende Leiste unten im Karbon-Look (wie sQueeze)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_leiste.dart",
+            src / "lib" / "utils" / "whatsup_leiste.dart")
+_l = "lib/pages/chat_list/chat_list_view.dart"
+ersetze(_l,
+        "                floatingActionButton:\n                    !controller.isSearchMode &&\n",
+        "                bottomNavigationBar:\n"
+        "                    !controller.isSearchMode &&\n"
+        "                        controller.activeSpaceId == null &&\n"
+        "                        !FluffyThemes.isColumnMode(context)\n"
+        "                    ? WhatsUpLeiste(controller)\n"
+        "                    : null,\n"
+        "                floatingActionButton:\n                    !controller.isSearchMode &&\n")
+_m = src / _l
+_t = _m.read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_leiste.dart';\nimport ", 1)
+_m.write_text(_t)
+print("Leiste unten eingesetzt.")
