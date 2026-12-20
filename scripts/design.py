@@ -560,3 +560,12 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     _m.write_text(_t)
 print("Online-Status-Schalter und Haken eingesetzt.")
+
+# 28) Sprachnachrichten auch im Browser (Mikrofon-Knopf)
+ersetze("lib/utils/platform_infos.dart",
+        "  static bool get platformCanRecord => (isMobile || isMacOS);\n",
+        "  static bool get platformCanRecord => (kIsWeb || isMobile || isMacOS);\n")
+print("Sprachnachrichten im Browser aktiviert.")
+ersetze("lib/pages/chat/chat_input_row.dart",
+        "                              onPressed: hovered\n                                  ? () => recordingViewModel.startRecording(",
+        "                              onPressed: hovered || PlatformInfos.isWeb\n                                  ? () => recordingViewModel.startRecording(")
