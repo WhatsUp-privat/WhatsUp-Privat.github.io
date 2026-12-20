@@ -182,7 +182,31 @@ abstract class WhatsUpAdmin {
   static bool get hidden =>
       html.window.localStorage['whatsup_unsichtbar'] == '1';
 
+  static bool _sichtListener = false;
+
   static void applyPresence(Client client) {
+    // Beim Verlassen der App sofort "offline" melden (iOS friert die App sonst
+    // ein und der Server zeigt noch lange "Online").
+    if (!_sichtListener) {
+      _sichtListener = true;
+      html.document.onVisibilityChange.listen((_) {
+        final id = client.userID;
+        if (id == null) return;
+        final weg = html.document.hidden == true;
+        if (weg) {
+          client.syncPresence = sdk.PresenceType.offline;
+          client.setPresence(id, sdk.PresenceType.offline).catchError((_) {});
+        } else if (!hidden) {
+          client.syncPresence = null;
+          client.setPresence(id, sdk.PresenceType.online).catchError((_) {});
+        }
+      });
+      html.window.addEventListener('pagehide', (_) {
+        final id = client.userID;
+        if (id == null) return;
+        client.setPresence(id, sdk.PresenceType.offline).catchError((_) {});
+      });
+    }
     if (!hidden) return;
     client.syncPresence = sdk.PresenceType.offline;
     final id = client.userID;
