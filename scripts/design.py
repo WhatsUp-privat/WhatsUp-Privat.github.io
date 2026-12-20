@@ -500,3 +500,20 @@ ersetze(
     "",
 )
 print("Flutter-Service-Worker abgeschaltet.")
+
+# 24) Kein "Schluessel bestaetigen"-Dialog und kein "unbestaetigte Geraete"-Hinweis (wie Signal: still vertrauen)
+ersetze(
+    "lib/pages/chat/trust_user_key_dialog.dart",
+    "  if (users.isEmpty) return true;\n",
+    "  if (users.isEmpty) return true;\n"
+    "  for (final user in users) {\n"
+    "    room.client.userDeviceKeys[user.id]?.masterKey?.trustOnFirstUse();\n"
+    "  }\n"
+    "  if (users.isNotEmpty) return true;\n",
+)
+ersetze(
+    "lib/pages/chat/encryption_info.dart",
+    "    if (!room.encrypted) return 0;\n",
+    "    if (!room.encrypted || room.encrypted) return 0;\n",
+)
+print("Vertrauens-Dialoge abgeschaltet.")
