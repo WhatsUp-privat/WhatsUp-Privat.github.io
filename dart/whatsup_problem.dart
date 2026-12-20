@@ -28,8 +28,22 @@ class WhatsUpProblem {
       if (client.userID == pat) {
         erfolg = true;
       } else {
-        final roomId = await client.startDirectChat(pat, enableEncryption: true);
-        await client.getRoomById(roomId)?.sendTextEvent(nachricht);
+        // Bestehenden Chat mit Pat nehmen (auch wenn er nicht als Direktchat markiert ist)
+        Room? room;
+        for (final r in client.rooms) {
+          if (r.membership != Membership.join) continue;
+          if ((r.summary.mJoinedMemberCount ?? 0) > 2) continue;
+          if (r.directChatMatrixID == pat ||
+              r.getParticipants().any((u) => u.id == pat)) {
+            room = r;
+            break;
+          }
+        }
+        room ??= client.getRoomById(
+          await client.startDirectChat(pat, enableEncryption: true),
+        );
+        if (room == null) throw Exception('kein Raum');
+        await room.sendTextEvent(nachricht);
         erfolg = true;
       }
     } catch (_) {}
