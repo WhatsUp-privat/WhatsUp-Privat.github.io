@@ -1,5 +1,6 @@
 // WhatsUp: technische Ansichten nur im Admin-Modus (mit PIN) anzeigen.
 // Hinweis: Das ist eine Sichtsperre fuer die Oberflaeche, kein Sicherheitsmerkmal.
+import 'dart:convert';
 import 'package:fluffychat/widgets/avatar.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
@@ -413,6 +414,33 @@ abstract class WhatsUpAdmin {
         ],
       ),
     );
+  }
+
+  /// Einmal-Code: neuer Einladungscode, der nur fuer EINE Anmeldung gilt
+  /// (7 Tage lang). Braucht Server-Admin-Rechte (nur Pat).
+  static Future<String?> einmalCode(Client client) async {
+    try {
+      final r = await client.httpClient.post(
+        client.homeserver!.resolve('/_synapse/admin/v1/registration_tokens/new'),
+        headers: {
+          'Authorization': 'Bearer ${client.accessToken}',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'uses_allowed': 1,
+          'expiry_time': DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch,
+        }),
+      );
+      if (r.statusCode != 200) {
+        Logs().w('WhatsUp Einmal-Code', '${r.statusCode} ${r.body}');
+        return null;
+      }
+      final t = (jsonDecode(r.body) as Map)['token'];
+      return t is String ? t : null;
+    } catch (e) {
+      Logs().w('WhatsUp Einmal-Code', e);
+      return null;
+    }
   }
 
   /// Einladungscode: nur auf Pats Geraet gespeichert, nie im Code.
