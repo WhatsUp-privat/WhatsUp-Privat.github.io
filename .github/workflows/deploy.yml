@@ -70,7 +70,8 @@ jobs:
           cp server/push-only/install.sh site/p
           mkdir -p site/push; cp push/sw.js push/whatsup-push.js push/whatsup-update.js push/whatsup-faceid.js site/push/; cp release.json site/release.json
           B=$(echo "$GITHUB_SHA" | cut -c1-7); echo "{\"build\":\"$B\"}" > site/build.json
-          sed -i "s|<head>|<head><script>window.WHATSUP_BUILD=\"$B\"</script>|" site/index.html
+          R=$(jq -r .version release.json)
+          sed -i "s|<head>|<head><script>window.WHATSUP_BUILD=\"$B\";window.WHATSUP_RELEASE=$R</script>|" site/index.html
           sed -i 's|</body>|<script src="/push/whatsup-push.js" defer></script><script src="/push/whatsup-update.js" defer></script><script src="/push/whatsup-faceid.js" defer></script></body>|' site/index.html
           grep -q whatsup-push.js site/index.html
           python3 -c "import sys;p='site/index.html';s=open(p).read();sp=open('push/splash.html').read().strip();s=s.replace('<body>','<body style=\"background:#0a0b0f\">'+sp,1);open(p,'w').write(s)"

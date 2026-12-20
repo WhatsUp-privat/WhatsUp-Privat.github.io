@@ -6,9 +6,22 @@ const DATEIEN = __DATEIEN__;
 const CACHE = "whatsup-app-" + BUILD;
 const BILDER = "whatsup-bilder";
 
+// Neue Versionen nur nach Freigabe (release.json-Nummer hoeher als die installierte).
+async function freigegeben() {
+  const neu = await fetch("/release.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json());
+  const alte = (await caches.keys()).filter((k) => k.startsWith("whatsup-app-") && k !== CACHE);
+  let alt = 0;
+  for (const k of alte) {
+    const r = await (await caches.open(k)).match("/__release");
+    if (r) alt = Math.max(alt, Number(await r.text()) || 0);
+  }
+  if (alte.length && alt && !(neu.version > alt)) throw new Error("Neue Version noch nicht freigegeben");
+  return neu.version || 0;
+}
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) =>
+    freigegeben().then((nr) => caches.open(CACHE).then((c) => c.put("/__release", new Response(String(nr))).then(() => c))).then((c) =>
       Promise.all(DATEIEN.map((u) =>
         fetch(new Request(u, { cache: "reload" })).then((r) => {
           if (!r.ok) throw new Error(u + " " + r.status);

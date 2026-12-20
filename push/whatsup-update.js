@@ -61,7 +61,9 @@
   function pruefen() {
     holen().then(function (r) {
       if (geladen === null) {
-        geladen = r.version;
+        geladen = window.WHATSUP_RELEASE || r.version;
+        // Laeuft noch eine aeltere Version? Dann Hinweis zum Aktualisieren
+        if (r.version > geladen) { banner(r.text || "Neue Version von WhatsUp ist da.", liste(r), false, r.version); return; }
         // Nach dem Aktualisieren einmal zeigen, was neu ist
         var gesehen = parseInt(localStorage.getItem("whatsup_version_gesehen") || "0", 10);
         if (!gesehen) { localStorage.setItem("whatsup_version_gesehen", String(r.version)); return; }
@@ -109,6 +111,7 @@
     });
   }
   pruefen();
-  setInterval(pruefen, 10 * 60 * 1000);
+  setInterval(pruefen, 2 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });
 })();
