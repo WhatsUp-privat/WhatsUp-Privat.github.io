@@ -204,7 +204,8 @@ ersetze(
     "lib/pages/chat_list/chat_list.dart",
     "        Matrix.of(context).backgroundPush?.setupPush(context);\n",
     "        Matrix.of(context).backgroundPush?.setupPush(context);\n"
-    "        WhatsUpPush.start(Matrix.of(context).client);\n",
+    "        WhatsUpPush.start(Matrix.of(context).client);\n"
+    "        WhatsUpAdmin.joinDirectory(Matrix.of(context).client);\n",
 )
 print("Push-Anmeldung eingesetzt.")
 

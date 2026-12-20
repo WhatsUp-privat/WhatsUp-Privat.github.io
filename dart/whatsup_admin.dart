@@ -3,6 +3,7 @@
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:go_router/go_router.dart';
 import 'package:matrix/matrix.dart';
+import 'package:matrix/matrix.dart' as sdk;
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -25,9 +26,40 @@ abstract class WhatsUpAdmin {
       room.canonicalAlias.startsWith('#admins:') ||
       room.getLocalizedDisplayname().endsWith('Admin Room');
 
+  /// Unsichtbarer gemeinsamer Raum: damit findet jeder jeden per Name.
+  static bool isDirectoryRoom(Room room) =>
+      room.canonicalAlias.startsWith('#alle:');
+
+  static bool _joining = false;
+  static Future<void> joinDirectory(Client client) async {
+    if (_joining) return;
+    _joining = true;
+    try {
+      final domain = client.userID?.split(':').last;
+      if (domain == null) return;
+      final alias = '#alle:$domain';
+      if (client.rooms.any((r) => r.canonicalAlias == alias)) return;
+      try {
+        await client.joinRoom(alias);
+      } catch (_) {
+        await client.createRoom(
+          roomAliasName: 'alle',
+          name: 'WhatsUp Verzeichnis',
+          preset: sdk.CreateRoomPreset.publicChat,
+          visibility: sdk.Visibility.public,
+        );
+      }
+    } catch (_) {
+      // naechster Start versucht es erneut
+    } finally {
+      _joining = false;
+    }
+  }
+
   /// In der Chatliste ausblenden, ausser im Admin-Modus.
   static bool hideInList(BuildContext context, Room room) =>
-      isServerAdminRoom(room) && !isAdminMode(context);
+      isDirectoryRoom(room) ||
+      (isServerAdminRoom(room) && !isAdminMode(context));
 
   /// "?"-Knopf, der die Hilfe an der passenden Stelle oeffnet.
   static Widget helpButton(String abschnitt) => IconButton(
