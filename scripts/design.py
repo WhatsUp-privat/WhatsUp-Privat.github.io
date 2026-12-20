@@ -199,3 +199,22 @@ ersetze(
     "        WhatsUpPush.start(Matrix.of(context).client);\n",
 )
 print("Push-Anmeldung eingesetzt.")
+
+# 7) Technische Einstellungen nur fuer den Admin
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_admin.dart",
+            src / "lib" / "utils" / "whatsup_admin.dart")
+nv = "lib/pages/settings_notifications/settings_notifications_view.dart"
+ersetze(nv, "import '../../widgets/matrix.dart';\n",
+        "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_admin.dart';\n")
+ersetze(nv, "                  if (pushRules != null)\n",
+        "                  if (pushRules != null && WhatsUpAdmin.isAdmin(context))\n")
+ersetze(nv, "                  ListTile(\n                    title: Text(\n                      L10n.of(context).devices,",
+        "                  if (WhatsUpAdmin.isAdmin(context))\n                  ListTile(\n                    title: Text(\n                      L10n.of(context).devices,")
+ersetze(nv, "                  FutureBuilder<List<Pusher>?>(",
+        "                  if (WhatsUpAdmin.isAdmin(context))\n                  FutureBuilder<List<Pusher>?>(")
+sv = "lib/pages/settings/settings_view.dart"
+ersetze(sv, "import 'package:fluffychat/widgets/matrix.dart';\n",
+        "import 'package:fluffychat/widgets/matrix.dart';\nimport 'package:fluffychat/utils/whatsup_admin.dart';\n")
+ersetze(sv, "            ListTile(\n              leading: const Icon(Icons.dns_outlined),",
+        "            if (WhatsUpAdmin.isAdmin(context))\n            ListTile(\n              leading: const Icon(Icons.dns_outlined),")
+print("Admin-Ansichten eingeschraenkt.")
