@@ -1312,3 +1312,39 @@ ersetze("lib/pages/settings_style/settings_style_view.dart",
         "import 'package:fluffychat/utils/whatsup_admin.dart';\n",
         "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport 'package:fluffychat/utils/whatsup_schrift.dart';\n")
 print("Schriftart waehlbar.")
+
+# 52: Absturzbericht nicht oeffentlich auf GitHub, sondern verschluesselt an Pat
+_t = (src / "lib/utils/error_reporter.dart").read_text()
+_neu = '''          AdaptiveDialogAction(
+            onPressed: () async {
+              Clipboard.setData(ClipboardData(text: text));
+              try {
+                final client = Matrix.of(context).client;
+                final pat = '@patmo:${client.userID!.domain}';
+                if (client.userID == pat) {
+                  Navigator.of(context).pop();
+                  return;
+                }
+                final roomId = await client.startDirectChat(pat, enableEncryption: true);
+                final room = client.getRoomById(roomId);
+                await room?.sendTextEvent('⚠️ WhatsUp-Fehlerbericht:\\n\\n$text');
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Danke! Der Bericht ging verschlüsselt an Pat.')),
+                  );
+                }
+              } catch (_) {
+                if (context.mounted) Navigator.of(context).pop();
+              }
+            },
+            child: const Text('An Pat senden'),
+          ),'''
+_t, _n = re.subn(r"          AdaptiveDialogAction\(\n            onPressed: \(\) async \{\n              final existingIssueUrl.*?child: Text\(L10n\.of\(context\)\.report\),\n          \),",
+                 lambda m: _neu, _t, flags=re.S)
+if _n != 1:
+    sys.exit("Fehlerbericht-Knopf nicht gefunden")
+_t = _t.replace("import 'package:fluffychat/widgets/fluffy_chat_app.dart';\n",
+                "import 'package:fluffychat/widgets/fluffy_chat_app.dart';\nimport 'package:fluffychat/widgets/matrix.dart';\n", 1)
+(src / "lib/utils/error_reporter.dart").write_text(_t)
+print("Fehlerbericht geht an Pat.")
