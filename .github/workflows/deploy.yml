@@ -67,8 +67,8 @@ jobs:
           mkdir -p site/hilfe; cp hilfe/index.html site/hilfe/index.html
           cp server/update.sh site/u
           cp server/push-only/install.sh site/p
-          mkdir -p site/push; cp push/sw.js push/whatsup-push.js site/push/
-          sed -i 's|</body>|<script src="/push/whatsup-push.js" defer></script></body>|' site/index.html
+          mkdir -p site/push; cp push/sw.js push/whatsup-push.js push/whatsup-update.js site/push/; cp release.json site/release.json
+          sed -i 's|</body>|<script src="/push/whatsup-push.js" defer></script><script src="/push/whatsup-update.js" defer></script></body>|' site/index.html
           grep -q whatsup-push.js site/index.html
           python3 scripts/anpassen.py site
           # Pfad, Titel, Sprache

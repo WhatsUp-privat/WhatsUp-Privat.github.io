@@ -1,0 +1,41 @@
+// WhatsUp: Hinweis "Neue Version da", sobald release.json eine hoehere Nummer hat.
+// Die Nummer wird nur erhoeht, wenn Pat sagt, dass eine Aenderung fertig ist.
+(function () {
+  "use strict";
+  var geladen = null, gezeigt = false;
+  function holen() {
+    return fetch("/release.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); });
+  }
+  function banner(text) {
+    if (gezeigt) return;
+    gezeigt = true;
+    var d = document.createElement("div");
+    d.setAttribute("role", "dialog");
+    d.style.cssText = "position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2147483647;" +
+      "max-width:460px;margin:0 auto;background:#17191e;color:#f1f3f8;border-radius:18px;padding:14px 14px 14px 16px;" +
+      "box-shadow:inset 0 1.5px 0 rgba(217,166,80,.85),0 18px 40px rgba(0,0,0,.55);font:700 15px/1.35 Nunito,system-ui,sans-serif;" +
+      "display:flex;gap:10px;align-items:center";
+    var t = document.createElement("div"); t.style.flex = "1"; t.textContent = text; d.appendChild(t);
+    var b = document.createElement("button");
+    b.style.cssText = "flex:none;border:1.5px solid #34507f;background:#2b3c72;color:#f1f3f8;border-radius:12px;padding:10px 12px;font:inherit;font-weight:900";
+    b.textContent = "Aktualisieren";
+    b.addEventListener("click", function () { b.disabled = true; location.reload(); });
+    d.appendChild(b);
+    var x = document.createElement("button");
+    x.style.cssText = "flex:none;border:0;background:none;color:#9aa1b0;font:900 20px/1 system-ui;padding:4px 6px";
+    x.textContent = "×"; x.setAttribute("aria-label", "Später");
+    x.addEventListener("click", function () { d.remove(); gezeigt = false; geladen = null; });
+    d.appendChild(x);
+    document.body.appendChild(d);
+  }
+  function pruefen() {
+    holen().then(function (r) {
+      if (geladen === null) { geladen = r.version; return; }
+      if (r.version > geladen) banner(r.text || "Neue Version von WhatsUp ist da.");
+    }).catch(function () {});
+  }
+  pruefen();
+  setInterval(pruefen, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pruefen(); });
+})();
