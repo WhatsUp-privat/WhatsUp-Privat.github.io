@@ -341,3 +341,19 @@ ersetze(
     '"wrongRecoveryKey": "Das passt nicht. Gemeint ist das Sicherungs-Passwort vom ersten Einrichten oder der lange Wiederherstellungsschlüssel, nicht dein Login-Passwort."',
 )
 print("Wiederherstellung vereinfacht.")
+
+# 13) Keine Sicherungs-Abfragen mehr (wie Signal); Original nur noch ueber ?reset=true
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_backup.dart",
+            src / "lib" / "utils" / "whatsup_backup.dart")
+ersetze(
+    "lib/config/routes.dart",
+    "        BootstrapPage(reset: state.uri.queryParameters['reset'] == 'true'),\n",
+    "        state.uri.queryParameters['reset'] == 'true'\n"
+    "            ? BootstrapPage(reset: true)\n"
+    "            : const WhatsUpAutoBackup(),\n",
+)
+_r = src / "lib/config/routes.dart"
+_t = _r.read_text()
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_backup.dart';\nimport ", 1)
+_r.write_text(_t)
+print("Automatische Verschluesselungs-Einrichtung eingesetzt.")
