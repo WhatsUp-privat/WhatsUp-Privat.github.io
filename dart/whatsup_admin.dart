@@ -418,7 +418,9 @@ abstract class WhatsUpAdmin {
 
   /// Einmal-Code: neuer Einladungscode, der nur fuer EINE Anmeldung gilt
   /// (7 Tage lang). Braucht Server-Admin-Rechte (nur Pat).
+  static String einmalFehler = '';
   static Future<String?> einmalCode(Client client) async {
+    einmalFehler = '';
     try {
       final r = await client.httpClient.post(
         client.homeserver!.resolve('/_synapse/admin/v1/registration_tokens/new'),
@@ -433,12 +435,14 @@ abstract class WhatsUpAdmin {
       );
       if (r.statusCode != 200) {
         Logs().w('WhatsUp Einmal-Code', '${r.statusCode} ${r.body}');
+        einmalFehler = '${r.statusCode} ${r.body.length > 120 ? r.body.substring(0, 120) : r.body}';
         return null;
       }
       final t = (jsonDecode(r.body) as Map)['token'];
       return t is String ? t : null;
     } catch (e) {
       Logs().w('WhatsUp Einmal-Code', e);
+      einmalFehler = '$e';
       return null;
     }
   }
