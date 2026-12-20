@@ -120,4 +120,20 @@
   }
   setInterval(namenAblegen, 10000);
   setTimeout(namenAblegen, 4000);
+  // Solange WhatsUp offen ist, keine Mitteilungen (der Push-Dienst wird informiert)
+  function meldeAktiv(sek) {
+    var id = ls.getItem("whatsup_push_id");
+    if (!id) return;
+    var daten = JSON.stringify({ pushkey: id, sekunden: sek });
+    if (!sek && navigator.sendBeacon) {
+      navigator.sendBeacon(GATEWAY + "/push/aktiv", new Blob([daten], { type: "text/plain" }));
+      return;
+    }
+    fetch(GATEWAY + "/push/aktiv", { method: "POST", headers: { "Content-Type": "text/plain" }, body: daten, keepalive: true }).catch(function () {});
+  }
+  function sichtbar() { return document.visibilityState === "visible"; }
+  document.addEventListener("visibilitychange", function () { meldeAktiv(sichtbar() ? 60 : 0); });
+  window.addEventListener("pagehide", function () { meldeAktiv(0); });
+  setInterval(function () { if (sichtbar()) meldeAktiv(60); }, 30000);
+  if (sichtbar()) setTimeout(function () { meldeAktiv(60); }, 2000);
 })();

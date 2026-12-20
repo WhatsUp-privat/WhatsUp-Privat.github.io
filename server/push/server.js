@@ -68,6 +68,9 @@ function body(req) {
   });
 }
 
+// Geraete, auf denen WhatsUp gerade offen ist: keine Mitteilung schicken
+const aktivBis = {};
+
 async function notify(n) {
   const rejected = [];
   // Nur echte neue Nachrichten melden (reine Zaehler-Updates ohne event_id ueberspringen)
@@ -82,6 +85,7 @@ async function notify(n) {
   for (const d of n.devices || []) {
     const sub = subs[d.pushkey];
     if (!sub) { rejected.push(d.pushkey); continue; }
+    if ((aktivBis[d.pushkey] || 0) > Date.now()) continue;
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 86400, urgency: "high" });
     } catch (e) {
@@ -114,6 +118,14 @@ http.createServer(async (req, res) => {
       const user = await openidUser(b.openid_token);
       if (!user || typeof b.pushkey !== "string" || !subs[b.pushkey]) return send(res, 400, { error: "ungueltig" });
       subs[b.pushkey].user = user; saveSubs();
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === "POST" && url === "/push/aktiv") {
+      // App meldet: ist gerade offen (sekunden > 0) oder nicht mehr (0)
+      const b = await body(req);
+      if (typeof b.pushkey !== "string" || !subs[b.pushkey]) return send(res, 400, { error: "ungueltig" });
+      const sek = Math.max(0, Math.min(90, Number(b.sekunden) || 0));
+      if (sek) aktivBis[b.pushkey] = Date.now() + sek * 1000; else delete aktivBis[b.pushkey];
       return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && url === "/push/ring") {
