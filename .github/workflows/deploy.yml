@@ -41,6 +41,8 @@ jobs:
           mkdir -p site/branding site/einladung
           cp branding/* site/branding/
           cp einladung/index.html site/einladung/index.html
+          mkdir -p site/hilfe; cp hilfe/index.html site/hilfe/index.html
+          python3 scripts/anpassen.py site
           # Pfad, Titel, Sprache
           sed -i 's|<base href="[^"]*">|<base href="/">|' site/index.html
           sed -i 's|<html>|<html lang="de">|' site/index.html

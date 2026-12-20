@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0f">
+<title>WhatsUp – Hilfe</title>
+<link rel="icon" type="image/png" href="/branding/icon-32.png">
+<link rel="apple-touch-icon" href="/branding/icon-180.png">
+<style>
+@font-face{font-family:Nunito;src:url(/branding/Nunito.woff2) format("woff2");font-weight:200 1000}
+:root{color-scheme:dark;--bg:#0a0b0f;--card:#17191e;--ink:#f1f3f8;--mut:#9aa1b0;--blue:#6d8bff;--navy:#2b3c72;--gold:#d9a650;--red:#e3646f;--green:#62d48f;--line:#2a2d35}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:600 16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 50% at 50% 100%,#14214a 0,rgba(10,11,15,0) 60%) fixed,var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:calc(32px + env(safe-area-inset-top)) 16px 32px}
+main{width:100%;max-width:420px}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:24px}
+.brand img{width:56px;height:56px;border-radius:16px}
+.brand b{font-size:30px;font-weight:900}.brand b span{color:var(--blue)}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:inset 0 1.5px 0 rgba(217,166,80,.85),0 18px 40px rgba(0,0,0,.45)}
+h1{font-size:21px;margin:0 0 6px;font-weight:900}
+p{margin:0 0 16px;color:var(--mut)}
+label{display:grid;gap:6px;margin-bottom:14px;color:var(--mut);font-size:14px;font-weight:800}
+input{font:inherit;font-weight:800;color:var(--ink);background:#0f1116;border:1.5px solid var(--line);border-radius:14px;min-height:50px;padding:0 14px;width:100%}
+input:focus{outline:none;border-color:var(--blue)}
+small{color:var(--mut);font-weight:700}
+button,.btn{display:block;width:100%;min-height:54px;border-radius:16px;border:1.5px solid #34507f;background:var(--navy);color:#f1f3f8;font:inherit;font-weight:900;font-size:17px;text-align:center;text-decoration:none;line-height:51px;margin-top:6px}
+button:disabled{opacity:.6}
+.msg{min-height:1.4em;margin:12px 0 0;font-size:14px}.err{color:var(--red)}.ok{color:var(--green)}
+.id{background:#0f1116;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:900;color:var(--gold);margin:0 0 16px;word-break:break-all}
+[hidden]{display:none!important}
+h2{font-size:17px;margin:0 0 6px;font-weight:900;color:var(--gold)}
+.card+.card{margin-top:14px}
+ol,ul{margin:0;padding-left:20px;color:var(--mut)}li{margin:4px 0}b.w{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="/branding/icon-192.png" alt=""><b>Whats<span>Up</span></b></div>
+  <div class="card"><h2>Chat starten</h2><ol>
+    <li>Tippe unten rechts auf <b class="w">Neuer Chat</b>.</li>
+    <li>Gib den Benutzernamen deines Kontakts ein, zum Beispiel <b class="w">anna</b>, und wähle ihn aus.</li>
+    <li>Schreib los. Gruppen erstellst du über das Menü oben rechts.</li></ol></div>
+  <div class="card"><h2>Als App aufs Handy</h2><ol>
+    <li>Öffne WhatsUp in Safari.</li>
+    <li>Tippe auf <b class="w">Teilen</b> und dann <b class="w">Zum Home-Bildschirm</b>.</li>
+    <li>Öffne WhatsUp ab jetzt immer über das neue Symbol. Nur so kommen Benachrichtigungen an.</li></ol></div>
+  <div class="card"><h2>Sicherheit</h2><ul>
+    <li>Alle Chats sind Ende-zu-Ende-verschlüsselt. Nur du und dein Gegenüber können sie lesen.</li>
+    <li>Heb deinen <b class="w">Wiederherstellungsschlüssel</b> gut auf. Ohne ihn sind alte Nachrichten auf einem neuen Gerät nicht lesbar.</li>
+    <li>Neue Leute kommen nur mit einem Einladungscode hinein.</li></ul></div>
+  <a class="btn" href="/" style="margin-top:16px">Zurück zu WhatsUp</a>
+</main>
+</body>
+</html>
