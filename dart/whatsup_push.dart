@@ -7,7 +7,7 @@ import 'package:universal_html/html.dart' as html;
 
 abstract class WhatsUpPush {
   static const String gateway =
-      'https://5-75-152-158.sslip.io/_matrix/push/v1/notify';
+      'https://push.5-75-152-158.sslip.io/_matrix/push/v1/notify';
   static Timer? _timer;
   static bool _busy = false;
 

@@ -21,7 +21,7 @@ else
 fi
 
 IP=$(curl -fsS -4 https://api.ipify.org)
-DOMAIN="${IP//./-}.sslip.io"
+DOMAIN="push.${IP//./-}.sslip.io"
 
 # Vorhandenen Caddy-Container auf Port 80 suchen
 CADDY=$(docker ps --format '{{.Names}} {{.Image}} {{.Ports}}' | awk '$2 ~ /^caddy/ && /:80->80/ {print $1; exit}')
