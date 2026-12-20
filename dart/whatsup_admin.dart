@@ -451,7 +451,11 @@ abstract class WhatsUpAdmin {
   static Future<String?> inviteCode(BuildContext context) async {
     const key = 'whatsup_invite_code';
     final stored = html.window.localStorage[key];
-    if (stored != null && stored.isNotEmpty) return stored;
+    if (stored != null && stored.isNotEmpty) {
+      if (await _codeGueltig(context, stored) != false) return stored;
+      html.window.localStorage.remove(key);
+    }
+    if (!context.mounted) return null;
     final ctrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -479,9 +483,31 @@ abstract class WhatsUpAdmin {
       ),
     );
     final code = ctrl.text.trim();
-    if (ok != true || code.isEmpty) return null;
+    if (ok != true || code.isEmpty || !context.mounted) return null;
+    if (await _codeGueltig(context, code) == false) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Dieser Einladungscode stimmt nicht. Bitte nochmal.'),
+        ));
+      }
+      return null;
+    }
     html.window.localStorage[key] = code;
     return code;
+  }
+
+  /// Fragt den Server, ob der Code stimmt (null = unbekannt).
+  static Future<bool?> _codeGueltig(BuildContext context, String code) async {
+    try {
+      final client = Matrix.of(context).client;
+      final r = await client.httpClient.get(client.homeserver!.resolve(
+        '/_matrix/client/v1/register/m.login.registration_token/validity?token=${Uri.encodeComponent(code)}',
+      ));
+      if (r.statusCode != 200) return null;
+      return r.body.contains('true');
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<bool> _askPin(BuildContext context) async {
