@@ -7,7 +7,10 @@
     return fetch("/release.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); });
   }
-  function banner(text) {
+  function liste(r) {
+    return Array.isArray(r.neu) ? r.neu.filter(function (x) { return typeof x === "string"; }).slice(0, 12) : [];
+  }
+  function banner(text, punkte, nurInfo, version) {
     if (gezeigt) return;
     gezeigt = true;
     var d = document.createElement("div");
@@ -16,11 +19,22 @@
       "max-width:460px;margin:0 auto;background:#17191e;color:#f1f3f8;border-radius:18px;padding:14px 14px 14px 16px;" +
       "box-shadow:inset 0 1.5px 0 rgba(217,166,80,.85),0 18px 40px rgba(0,0,0,.55);font:700 15px/1.35 Nunito,system-ui,sans-serif;" +
       "display:flex;gap:10px;align-items:center";
-    var t = document.createElement("div"); t.style.flex = "1"; t.textContent = text; d.appendChild(t);
+    d.style.flexWrap = "wrap";
+    var t = document.createElement("div"); t.style.flex = "1"; t.textContent = text;
+    if (punkte && punkte.length) {
+      var ul = document.createElement("ul");
+      ul.style.cssText = "margin:8px 0 0;padding-left:18px;font-weight:600;font-size:14px;color:#c9cedb";
+      punkte.forEach(function (p) { var li = document.createElement("li"); li.textContent = p; ul.appendChild(li); });
+      t.appendChild(ul);
+    }
+    d.appendChild(t);
     var b = document.createElement("button");
     b.style.cssText = "flex:none;border:1.5px solid #34507f;background:#2b3c72;color:#f1f3f8;border-radius:12px;padding:10px 12px;font:inherit;font-weight:900";
-    b.textContent = "Aktualisieren";
-    b.addEventListener("click", function () { b.disabled = true; location.reload(); });
+    b.textContent = nurInfo ? "OK" : "Aktualisieren";
+    b.addEventListener("click", function () {
+      if (nurInfo) { try { localStorage.setItem("whatsup_version_gesehen", String(version)); } catch (e) {} d.remove(); return; }
+      b.disabled = true; location.reload();
+    });
     d.appendChild(b);
     var x = document.createElement("button");
     x.style.cssText = "flex:none;border:0;background:none;color:#9aa1b0;font:900 20px/1 system-ui;padding:4px 6px";
@@ -31,8 +45,15 @@
   }
   function pruefen() {
     holen().then(function (r) {
-      if (geladen === null) { geladen = r.version; return; }
-      if (r.version > geladen) banner(r.text || "Neue Version von WhatsUp ist da.");
+      if (geladen === null) {
+        geladen = r.version;
+        // Nach dem Aktualisieren einmal zeigen, was neu ist
+        var gesehen = parseInt(localStorage.getItem("whatsup_version_gesehen") || "0", 10);
+        if (!gesehen) { localStorage.setItem("whatsup_version_gesehen", String(r.version)); return; }
+        if (r.version > gesehen) banner("Neu in WhatsUp:", liste(r), true, r.version);
+        return;
+      }
+      if (r.version > geladen) banner(r.text || "Neue Version von WhatsUp ist da.", liste(r), false, r.version);
     }).catch(function () {});
   }
   // Alte Flutter-Zwischenspeicher entfernen (nicht den Benachrichtigungs-Dienst unter /push/)
