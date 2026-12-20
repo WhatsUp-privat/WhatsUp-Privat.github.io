@@ -261,3 +261,34 @@ if "package:flutter/foundation.dart" not in (src / "lib/pages/settings_notificat
         "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport 'package:flutter/foundation.dart' show kIsWeb;\n",
     )
 print("Umfrage-Texte und Firebase-Hinweis angepasst.")
+
+# 10) Kleiner Hinweis auf der Anmeldeseite: App auf den Home-Bildschirm legen
+ersetze(
+    "lib/pages/intro/intro_page.dart",
+    "import 'package:url_launcher/url_launcher_string.dart';\n",
+    "import 'package:url_launcher/url_launcher_string.dart';\n"
+    "import 'package:universal_html/html.dart' as whatsup_html;\n",
+)
+ersetze(
+    "lib/pages/intro/intro_page.dart",
+    "                          const SizedBox(height: 36),\n",
+    "                          if (!whatsup_html.window\n"
+    "                              .matchMedia('(display-mode: standalone)')\n"
+    "                              .matches)\n"
+    "                            Padding(\n"
+    "                              padding: const EdgeInsets.fromLTRB(32, 20, 32, 0),\n"
+    "                              child: Text(\n"
+    "                                'Tipp: Als App auf den Home-Bildschirm legen\\n'\n"
+    "                                'iPhone: in Safari Teilen-Symbol, dann „Zum Home-Bildschirm“\\n'\n"
+    "                                'Android: in Chrome Menü (⋮), dann „App installieren“',\n"
+    "                                textAlign: TextAlign.center,\n"
+    "                                style: TextStyle(\n"
+    "                                  fontSize: 12,\n"
+    "                                  height: 1.5,\n"
+    "                                  color: theme.colorScheme.onSurfaceVariant,\n"
+    "                                ),\n"
+    "                              ),\n"
+    "                            ),\n"
+    "                          const SizedBox(height: 36),\n",
+)
+print("Home-Bildschirm-Hinweis eingesetzt.")
