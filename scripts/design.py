@@ -243,11 +243,16 @@ print("Logo und Untertitel ersetzt.")
 ersetze(
     "lib/pages/settings_notifications/push_rule_extensions.dart",
     "      default:\n        return ruleId.split('.').last",
-    "      case '.m.rule.poll_start_one_to_one':\n        return 'Umfrage im Einzelchat';\n"
-    "      case '.m.rule.poll_start':\n        return 'Umfrage in Gruppe';\n"
-    "      case '.m.rule.poll_end_one_to_one':\n        return 'Umfrage beendet (Einzelchat)';\n"
-    "      case '.m.rule.poll_end':\n        return 'Umfrage beendet (Gruppe)';\n"
-    "      default:\n        return ruleId.split('.').last",
+    "      default:\n"
+    "        final whatsupName = {\n"
+    "          'poll_start_one_to_one': 'Umfrage im Einzelchat',\n"
+    "          'poll_start': 'Umfrage in Gruppe',\n"
+    "          'poll_end_one_to_one': 'Umfrage beendet (Einzelchat)',\n"
+    "          'poll_end': 'Umfrage beendet (Gruppe)',\n"
+    "          'poll_response': 'Antwort auf Umfrage',\n"
+    "        }[ruleId.split('.').last];\n"
+    "        if (whatsupName != null) return whatsupName;\n"
+    "        return ruleId.split('.').last",
 )
 ersetze(
     "lib/pages/settings_notifications/settings_notifications_view.dart",
