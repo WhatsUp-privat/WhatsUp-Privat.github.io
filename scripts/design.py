@@ -1167,3 +1167,16 @@ for alt, neu in [
 ]:
     ersetze("lib/l10n/intl_de.arb", alt, neu)
 print("Ordner statt Tag.")
+
+# 47: Filterknoepfe oben weg (Leiste unten macht das). Nur eigene Ordner bleiben oben, falls vorhanden.
+ersetze(
+    "lib/pages/chat_list/chat_list_body.dart",
+    "if (client.rooms.isNotEmpty && !controller.isSearchMode)\n                  Container(",
+    "if (client.rooms.isNotEmpty && !controller.isSearchMode && controller.roomTags.isNotEmpty)\n                  Container(",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list_body.dart",
+    "...ActiveFilter.values\n                            .where((filter) => filter != ActiveFilter.tag)",
+    "...ActiveFilter.values\n                            .where((filter) => filter == ActiveFilter.allChats)",
+)
+print("Filterknoepfe oben nur noch fuer Ordner.")
