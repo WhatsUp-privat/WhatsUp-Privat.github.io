@@ -211,9 +211,9 @@ abstract class WhatsUpAdmin {
             children: [
           SwitchListTile.adaptive(
             secondary: const Icon(Icons.face_outlined),
-            title: const Text('Mit Face ID sperren'),
+            title: const Text('Mit Face ID / Fingerabdruck sperren'),
             subtitle: const Text(
-              'WhatsUp fragt beim Öffnen nach Face ID (oder Touch ID / Code).',
+              'WhatsUp fragt beim Öffnen nach Face ID, Fingerabdruck oder Handy-Code.',
             ),
             value: an,
             onChanged: (ein) {

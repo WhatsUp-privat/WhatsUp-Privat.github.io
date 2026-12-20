@@ -25,7 +25,7 @@
   function zufall() { var a = new Uint8Array(32); crypto.getRandomValues(a); return a; }
 
   function einschalten() {
-    if (!window.PublicKeyCredential) { alert("Dieses Gerät unterstützt Face ID im Browser nicht."); return; }
+    if (!window.PublicKeyCredential) { alert("Dieses Gerät unterstützt die Sperre im Browser nicht."); return; }
     navigator.credentials.create({ publicKey: {
       challenge: zufall(),
       rp: { name: "WhatsUp" },
@@ -68,7 +68,7 @@
     overlay.innerHTML =
       '<img src="/branding/icon-192.png" alt="" style="width:84px;height:84px;border-radius:20px">' +
       '<div style="font-size:20px;font-weight:800">WhatsUp ist gesperrt</div>' +
-      '<div id="whatsup-sperre-text" style="font-size:14px;color:#9aa1b0">Tippe zum Entsperren mit Face ID.</div>' +
+      '<div id="whatsup-sperre-text" style="font-size:14px;color:#9aa1b0">Tippe zum Entsperren (Face ID oder Fingerabdruck).</div>' +
       '<button style="padding:14px 28px;border-radius:16px;border:1.5px solid #d9a650;background:#17191e;color:#f1f3f8;font:800 16px Nunito,system-ui,sans-serif">Entsperren</button>';
     overlay.querySelector("button").addEventListener("click", entsperren);
     document.body.appendChild(overlay);
