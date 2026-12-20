@@ -37,42 +37,136 @@ ol,ul{margin:0;padding-left:20px;color:var(--mut)}li{margin:4px 0}b.w{color:var(
 <main>
   <style>.card{scroll-margin-top:20px}.card:target{box-shadow:inset 0 0 0 2px rgba(217,166,80,.9),0 18px 40px rgba(0,0,0,.45)}</style>
   <div class="brand"><img src="/branding/icon-192.png" alt=""><b>Whats<span>Up</span></b></div>
+  <style>.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.toc a{color:var(--ink);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:800}</style>
+  <div class="toc">
+    <a href="#start">Chat starten</a><a href="#einladen">Einladen</a><a href="#leiste">Leiste unten</a><a href="#chat">Im Chat</a><a href="#anrufe">Anrufe</a><a href="#fotos">Fotos &amp; Sprache</a><a href="#selbstloeschend">Selbstlöschend</a><a href="#namen">Namen ändern</a><a href="#gruppen">Gruppen</a><a href="#qr">QR-Code</a><a href="#chatliste">Chat lang drücken</a><a href="#ordner">Ordner</a><a href="#menue">Profilbild-Menü</a><a href="#einstellungen">Einstellungen</a><a href="#style">Aussehen</a><a href="#benachrichtigungen">Benachrichtigungen</a><a href="#sicherheit">Sicherheit</a><a href="#faceid">Face ID</a><a href="#app">Als App</a><a href="#neues-geraet">Neues Handy</a><a href="#update">Updates</a>
+  </div>
+
   <div class="card" id="start"><h2>Chat starten</h2><ol>
     <li>Unten in der Leiste auf <b class="w">Chats</b>, dann rechts unten auf <b class="w">Neuer Chat</b> tippen.</li>
-    <li>Unter <b class="w">Alle bei WhatsUp</b> siehst du jeden, der schon dabei ist. Einfach den Namen antippen.</li>
-    <li>Oder oben ins Suchfeld den Namen oder Benutzernamen eingeben, zum Beispiel <b class="w">anna</b>.</li>
-    <li>Ist die Person noch nicht dabei: unten auf <b class="w">Einladen</b> tippen und ihr den Link schicken. Nach der Anmeldung ist euer Chat schon da.</li>
-    <li><b class="w">Gruppe:</b> bei Neuer Chat auf <b class="w">Gruppe erstellen</b> tippen.</li></ol></div>
+    <li>Unter <b class="w">Alle bei WhatsUp</b> siehst du jeden, der schon dabei ist. Namen antippen, fertig.</li>
+    <li>Oder oben ins Suchfeld den Namen eingeben, zum Beispiel <b class="w">anna</b>.</li>
+    <li>Ist die Person noch nicht dabei: erst einladen (siehe unten). Nach ihrer Anmeldung ist euer Chat schon da.</li></ol></div>
+
   <div class="card" id="einladen"><h2>Freunde einladen</h2><ol>
-    <li>Unten in der Leiste auf <b class="w">Einladen</b> tippen (oder oben rechts Profilbild › <b class="w">Freunde einladen</b>).</li>
-    <li>Es öffnet sich das Teilen-Menü deines Handys. Dort WhatsApp, Nachrichten, Mail oder direkt einen Kontakt wählen.</li>
-    <li>Wer den Link öffnet, legt Benutzername und Passwort fest und ist dabei.</li></ol></div>
+    <li>Unten in der Leiste auf <b class="w">Einladen</b> tippen (oder Profilbild › <b class="w">Freunde einladen</b>).</li>
+    <li>Das Teilen-Menü deines Handys öffnet sich: WhatsApp, Nachrichten, Mail oder direkt einen Kontakt wählen.</li>
+    <li>Wer den Link öffnet, legt Benutzername und Passwort fest und ist dabei. Ohne Einladung kommt niemand hinein.</li></ol></div>
+
+  <div class="card" id="leiste"><h2>Die Leiste unten</h2><ul>
+    <li><b class="w">Chats:</b> alle deine Unterhaltungen.</li>
+    <li><b class="w">Ungelesen:</b> nur Chats mit neuen Nachrichten.</li>
+    <li><b class="w">Gruppen:</b> nur Gruppenchats.</li>
+    <li><b class="w">Anrufe:</b> Liste deiner Kontakte, Telefon antippen ruft an.</li>
+    <li><b class="w">Einladen:</b> Einladungslink verschicken.</li>
+    <li><b class="w">Du:</b> deine Einstellungen.</li></ul></div>
+
+  <div class="card" id="chat"><h2>Im Chat</h2><ul>
+    <li><b class="w">Antworten:</b> Nachricht nach links wischen.</li>
+    <li><b class="w">Reagieren:</b> zweimal schnell auf eine Nachricht tippen (Herz), oder lange drücken für mehr Emojis.</li>
+    <li><b class="w">Lange drücken</b> auf eine Nachricht: kopieren, weiterleiten, bearbeiten, löschen, anheften.</li>
+    <li><b class="w">Haken:</b> ein grauer Haken = gesendet, zwei grüne Haken = gelesen.</li>
+    <li><b class="w">Chat-Infos:</b> oben auf den Namen tippen (Namen ändern, selbstlöschend, stumm schalten, Mitglieder).</li></ul></div>
+
+  <div class="card" id="anrufe"><h2>Anrufe</h2><ul>
+    <li>Im Chat oben rechts auf das <b class="w">Telefon</b> tippen, oder unten in der Leiste auf <b class="w">Anrufe</b>.</li>
+    <li>Beim ersten Mal fragt das Handy nach Mikrofon und Kamera: <b class="w">Erlauben</b>.</li>
+    <li>Dann <b class="w">Anrufen</b> tippen. Dein Gegenüber bekommt „📞 … ruft an“. Antippen öffnet den Anruf.</li>
+    <li>Mikrofon, Kamera und Auflegen (rot) sind unten. Mit <b class="w">✕</b> oben links zurück.</li>
+    <li>Anrufe sind Ende-zu-Ende-verschlüsselt. Am iPhone klingelt es nur als Mitteilung, nicht wie ein echter Anruf.</li></ul></div>
+
+  <div class="card" id="fotos"><h2>Fotos, Videos, Sprachnachrichten</h2><ul>
+    <li><b class="w">Foto/Video senden:</b> im Chat auf das <b class="w">+</b> links neben dem Textfeld. Alles wird in voller Qualität (HD) geschickt.</li>
+    <li><b class="w">Ins Album sichern:</b> Bild antippen, dann Speichern-Symbol, im Menü <b class="w">Bild sichern</b>.</li>
+    <li><b class="w">Sprachnachricht:</b> auf das Mikrofon rechts tippen, sprechen, dann senden.</li></ul></div>
+
+  <div class="card" id="selbstloeschend"><h2>Selbstlöschende Nachrichten</h2><ul>
+    <li>Im Chat oben auf den Namen tippen, dann <b class="w">Selbstlöschende Nachrichten</b>.</li>
+    <li>Wählen: Aus, 1 Stunde, 1 Tag, 1 Woche oder 4 Wochen. Gilt für alle im Chat.</li>
+    <li>Ältere Nachrichten verschwinden dann automatisch.</li></ul></div>
+
+  <div class="card" id="namen"><h2>Namen ändern (wie im Telefonbuch)</h2><ul>
+    <li>Im Einzelchat oben auf den Namen tippen, dann <b class="w">Namen ändern</b>.</li>
+    <li>Den neuen Namen siehst nur du. Leer lassen = wieder der Originalname.</li></ul></div>
+
+  <div class="card" id="gruppen"><h2>Gruppen</h2><ul>
+    <li><b class="w">Neue Gruppe:</b> Neuer Chat › <b class="w">Gruppe erstellen</b>, Namen geben, Leute hinzufügen.</li>
+    <li><b class="w">Leute hinzufügen:</b> in der Gruppe oben auf den Namen › <b class="w">Einladen</b>.</li></ul></div>
+
+  <div class="card" id="qr"><h2>QR-Code</h2><ul>
+    <li>Dein persönlicher Code. Wer ihn mit der Handy-Kamera scannt, landet direkt im Chat mit dir.</li>
+    <li>Für Leute, die noch nicht dabei sind, lieber den Einladungslink schicken.</li></ul></div>
+
+  <div class="card" id="chatliste"><h2>Chat in der Liste lang drücken</h2><ul>
+    <li><b class="w">Stummschalten / Stumm aus:</b> keine Benachrichtigungen mehr von diesem Chat. Nachrichten kommen trotzdem an.</li>
+    <li><b class="w">Als ungelesen markieren:</b> der Chat bekommt wieder einen Punkt, damit du später daran denkst.</li>
+    <li><b class="w">Anpinnen:</b> der Chat bleibt immer ganz oben in der Liste.</li>
+    <li><b class="w">Verlassen / Löschen:</b> du gehst aus dem Chat raus. Er verschwindet aus deiner Liste.</li>
+    <li><b class="w">Mehr › Nach unten schieben:</b> unwichtiger Chat rutscht ans Ende der Liste.</li>
+    <li><b class="w">Mehr › In Ordner legen:</b> siehe nächster Punkt.</li></ul></div>
+
+  <div class="card" id="ordner"><h2>Ordner (z. B. Familie, Arbeit)</h2><ul>
+    <li>Chat in der Liste <b class="w">lang drücken › Mehr › In Ordner legen</b>.</li>
+    <li>Einen Namen eingeben, z. B. „Familie“, und <b class="w">Ok</b> tippen.</li>
+    <li>Oben bei Alle / Ungelesen / Gruppen erscheint dann ein neuer Knopf „Familie“. Tippst du ihn an, siehst du nur diese Chats.</li>
+    <li>Weitere Chats legst du genauso rein, der Ordner wird dann zur Auswahl angeboten.</li>
+    <li>Rausnehmen: Ordner oben antippen, Chat lang drücken › Mehr › <b class="w">Aus Ordner nehmen</b>.</li>
+    <li>Ordner siehst nur du. Die anderen merken davon nichts.</li></ul></div>
+
+  <div class="card" id="menue"><h2>Menü am Profilbild (oben rechts)</h2><ul>
+    <li><b class="w">Gruppe erstellen:</b> neue Gruppe anlegen.</li>
+    <li><b class="w">Status setzen:</b> ein kurzer Text, den andere bei dir sehen (z. B. „Im Urlaub“).</li>
+    <li><b class="w">Freunde einladen:</b> Einladungslink verschicken.</li>
+    <li><b class="w">Archiv:</b> Chats, die du verlassen hast.</li>
+    <li><b class="w">Einstellungen:</b> alles zum Einstellen.</li>
+    <li><b class="w">Hilfe:</b> diese Seite.</li></ul></div>
+
+  <div class="card" id="einstellungen"><h2>Einstellungen</h2><ul>
+    <li><b class="w">Profilbild und Name:</b> oben auf dein Bild bzw. den Stift tippen.</li>
+    <li><b class="w">Ändere Deinen Style:</b> Hell/Dunkel, Hintergrund, Schriftgröße.</li>
+    <li><b class="w">Chat:</b> Wischen zum Antworten, Vorschaubilder, Doppeltipp-Reaktion, eigene Sticker.</li>
+    <li><b class="w">Benachrichtigungen:</b> wofür das Handy Bescheid gibt.</li>
+    <li><b class="w">Sicherheit:</b> Face ID, Online-Status, Tipp-Anzeige, Passwort.</li>
+    <li><b class="w">Abmelden:</b> ganz unten. Achtung: Danach sind alte Nachrichten auf diesem Gerät weg.</li></ul></div>
+
+  <div class="card" id="style"><h2>Aussehen</h2><ul>
+    <li>Einstellungen › <b class="w">Ändere Deinen Style</b>.</li>
+    <li><b class="w">Hell / Dunkel / System:</b> System folgt der Einstellung deines Handys.</li>
+    <li><b class="w">Hintergrund ändern:</b> eins der WhatsUp-Bilder oder ein eigenes Foto. Mit <b class="w">Deckkraft</b> und <b class="w">Verwischen</b> stellst du ein, wie stark es durchscheint.</li>
+    <li><b class="w">Schriftgröße:</b> Regler ganz unten (Seite dafür etwas hochschieben).</li></ul></div>
+
+  <div class="card" id="benachrichtigungen"><h2>Benachrichtigungen</h2><ul>
+    <li>Beim ersten Start fragt WhatsUp, ob es Mitteilungen schicken darf: <b class="w">Erlauben</b>.</li>
+    <li>Die Mitteilung zeigt nur, <b class="w">wer</b> schreibt, nie den Text. So bleibt alles privat.</li>
+    <li>In Einstellungen › Benachrichtigungen kannst du einzeln ein-/ausschalten: Einzelchats, Gruppen, Anrufe, Erwähnungen, Einladungen. <b class="w">Alles stummschalten</b> schaltet alles aus.</li>
+    <li><b class="w">Mitteilung soll stehen bleiben:</b> iPhone-Einstellungen › Mitteilungen › WhatsUp › Banner-Stil <b class="w">Dauerhaft</b>.</li>
+    <li>Einen einzelnen Chat stumm schalten: im Chat oben auf den Namen › Glocke.</li></ul></div>
+
+  <div class="card" id="sicherheit"><h2>Sicherheit</h2><ul>
+    <li>Alle Chats und Anrufe sind Ende-zu-Ende-verschlüsselt. Nur du und dein Gegenüber können sie lesen.</li>
+    <li>Du musst dafür nichts einstellen. Alles läuft automatisch.</li>
+    <li><b class="w">Online-Status zeigen:</b> wenn aus, sieht niemand, ob du gerade online bist.</li>
+    <li><b class="w">Tipp-Anzeige:</b> ob andere sehen, dass du gerade schreibst.</li>
+    <li>Neue Leute kommen nur mit einem Einladungslink hinein.</li></ul></div>
+
+  <div class="card" id="faceid"><h2>Face ID</h2><ul>
+    <li>Einstellungen › Sicherheit › <b class="w">Mit Face ID sperren</b>.</li>
+    <li>Darunter einstellen, nach welcher Zeit WhatsUp wieder gesperrt wird (sofort bis 4 Stunden).</li>
+    <li>Das kleine Fenster „Mit Passkey anmelden?“ kommt von Apple und lässt sich bei Web-Apps nicht abschalten.</li></ul></div>
+
   <div class="card" id="app"><h2>Als App aufs Handy</h2><ol>
     <li><b class="w">iPhone:</b> WhatsUp in Safari öffnen, auf <b class="w">Teilen</b> tippen, dann <b class="w">Zum Home-Bildschirm</b>.</li>
     <li><b class="w">Android:</b> WhatsUp in Chrome öffnen, Menü (⋮), dann <b class="w">App installieren</b>.</li>
-    <li>Öffne WhatsUp ab jetzt immer über das neue Symbol. Nur so kommen Benachrichtigungen an.</li></ol></div>
-  <div class="card" id="benachrichtigungen"><h2>Benachrichtigungen</h2><ul>
-    <li>Beim ersten Öffnen erscheint unten <b class="w">Benachrichtigungen einschalten</b>. Auf <b class="w">Einschalten</b> tippen und erlauben.</li>
-    <li>In <b class="w">Einstellungen › Benachrichtigungen</b> legst du fest, wofür du einen Hinweis bekommst, z. B. Einzelchats, Gruppen oder Anrufe. Grün heißt: an.</li>
-    <li>Im Hinweis steht, wer geschrieben hat, aber nie der Inhalt der Nachricht.</li>
-    <li><b class="w">Auf dem Sperrbildschirm und dauerhaft anzeigen (iPhone):</b> iPhone-Einstellungen › Mitteilungen › WhatsUp › Sperrbildschirm und Mitteilungszentrale anhaken, Banner-Stil <b class="w">Dauerhaft</b>.</li></ul></div>
-  <div class="card" id="anrufe"><h2>Anrufe</h2><ul>
-    <li>Im Chat oben rechts auf den <b class="w">Telefon-Knopf</b> tippen. Dein Gegenüber bekommt eine Meldung und kann annehmen.</li>
-    <li>Beim ersten Anruf fragt das Handy, ob WhatsUp Mikrofon und Kamera benutzen darf. Bitte <b class="w">Erlauben</b> tippen.</li>
-    <li>Anrufe sind wie die Nachrichten Ende-zu-Ende-verschlüsselt.</li>
-    <li>Am iPhone klingelt es zuverlässig nur, wenn WhatsUp gerade offen ist.</li></ul></div>
-  <div class="card" id="sicherheit"><h2>Sicherheit</h2><ul>
-    <li>Alle Chats sind Ende-zu-Ende-verschlüsselt. Nur du und dein Gegenüber können sie lesen.</li>
-    <li>Du musst dafür nichts einstellen. Alles läuft automatisch.</li>
-    <li>Neue Leute kommen nur mit einem Einladungslink hinein.</li>
-    <li><b class="w">App-Sperre:</b> In <b class="w">Einstellungen › Sicherheit</b> kannst du eine PIN für WhatsUp festlegen.</li></ul></div>
+    <li>Öffne WhatsUp ab jetzt immer über das neue Symbol. Nur so kommen Benachrichtigungen.</li></ol></div>
+
   <div class="card" id="neues-geraet"><h2>Neues Handy</h2><ul>
     <li>Einfach mit Benutzername und Passwort anmelden.</li>
     <li>Wie bei Signal startet ein neues Gerät frisch: Alte Nachrichten bleiben auf dem alten Gerät, neue kommen überall an.</li></ul></div>
-  <div class="card" id="einstellungen"><h2>Einstellungen</h2><ul>
-    <li>Oben rechts auf dein Profilbild tippen, dann <b class="w">Einstellungen</b>.</li>
-    <li>Dort änderst du Profilbild, Name, Aussehen, Benachrichtigungen und Passwort.</li>
-    <li><b class="w">Abmelden:</b> ganz unten in den Einstellungen.</li></ul></div>
+
+  <div class="card" id="update"><h2>Updates</h2><ul>
+    <li>Gibt es eine neue Version, erscheint oben ein Hinweis mit der Liste, was neu ist. <b class="w">Aktualisieren</b> tippen.</li>
+    <li>Die Versionsnummer steht ganz unten in den Einstellungen.</li></ul></div>
+
   <a class="btn" href="/" style="margin-top:16px">Zurück zu WhatsUp</a>
 </main>
 </body>

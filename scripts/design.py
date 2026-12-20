@@ -1148,3 +1148,22 @@ if "whatsup_admin.dart" not in _t:
     _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
     _m.write_text(_t)
 print("Liste aller WhatsUp-Leute eingesetzt.")
+
+# 45) Profilbild-Menue: "Hilfe & Erklärungen" statt rotem Herz
+ersetze("lib/l10n/intl_de.arb", '"supportFluffyChat": "FluffyChat unterstützen",', '"supportFluffyChat": "Hilfe & Erklärungen",')
+ersetze("lib/pages/chat_list/client_chooser_button.dart",
+        "            Icon(Icons.favorite, color: Colors.red),\n",
+        "            const Icon(Icons.help_outline),\n")
+print("Hilfe im Profilbild-Menue.")
+
+# 46: "Tag" heisst jetzt "Ordner" (verstaendlicher), Hilfe erklaert es.
+for alt, neu in [
+    ('"tagName": "Tag-Name"', '"tagName": "Name des Ordners, z. B. Familie"'),
+    ('"addTag": "Tag hinzufügen"', '"addTag": "In Ordner legen"'),
+    ('"removeTag": "Tag entfernen"', '"removeTag": "Aus Ordner nehmen"'),
+    ('"createNewTag": "Neuen tag erstellen"', '"createNewTag": "Neuer Ordner"'),
+    ('"setLowPriority": "Niedrige Priorität festlegen"', '"setLowPriority": "Nach unten schieben"'),
+    ('"unsetLowPriority": "Niedrige Priorität aufheben"', '"unsetLowPriority": "Nicht mehr unten"'),
+]:
+    ersetze("lib/l10n/intl_de.arb", alt, neu)
+print("Ordner statt Tag.")
