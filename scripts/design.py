@@ -734,3 +734,25 @@ ersetze("lib/pages/call/call_page.dart",
         "                                    L10n.of(context).videoCallsBetaWarning,\n",
         "                                    'Tippe auf „Anrufen“. Zurück mit ✕ oben links oder dem roten Knopf.',\n")
 print("Anruf-Seite: X und Anleitung.")
+
+# 33) Anruf: Handys der Angerufenen ueber den WhatsUp-Push-Dienst klingeln lassen
+_k = "lib/utils/matrix_live_kit_calls/matrix_live_kit_call.dart"
+ersetze(_k,
+        "        await sendRtcNotification(type: .ring, userIds: [dmUserId]);\n",
+        "        await sendRtcNotification(type: .ring, userIds: [dmUserId]);\n"
+        "        unawaited(WhatsUpPush.ring(this, [dmUserId], video: intent == .video));\n")
+ersetze(_k,
+        "        await sendRtcNotification(type: .notification, mentionRoom: true);\n",
+        "        await sendRtcNotification(type: .notification, mentionRoom: true);\n"
+        "        unawaited(\n"
+        "          WhatsUpPush.ring(\n"
+        "            this,\n"
+        "            getParticipants().map((m) => m.id).toList(),\n"
+        "            video: intent == .video,\n"
+        "          ),\n"
+        "        );\n")
+_m = src / _k
+_t = _m.read_text()
+_t = _t.replace("import 'dart:convert';\n", "import 'dart:async';\nimport 'dart:convert';\n\nimport 'package:fluffychat/utils/whatsup_push.dart';\n", 1)
+_m.write_text(_t)
+print("Anruf-Klingeln eingesetzt.")

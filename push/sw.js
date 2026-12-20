@@ -1,5 +1,5 @@
 // WhatsUp: zeigt Benachrichtigungen an, auch wenn die App geschlossen ist.
-// Stand: 2026-12-20c
+// Stand: 2026-12-20d
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
@@ -20,6 +20,18 @@ self.addEventListener("push", (e) => {
     }
     if (!wer && gruppe) { wer = gruppe; gruppe = null; }
     wer = wer || "WhatsUp";
+    if (d.type === "call") {
+      await self.registration.showNotification("📞 " + wer + " ruft an", {
+        body: (d.video ? "Videoanruf" : "Anruf") + " in WhatsUp. Tippe zum Annehmen.",
+        icon: "/branding/icon-192.png",
+        badge: "/branding/icon-192.png",
+        tag: "anruf-" + (d.room_id || ""),
+        renotify: true,
+        requireInteraction: true,
+        data: { room: d.room_id || null, call: true },
+      });
+      return;
+    }
     await self.registration.showNotification(gruppe ? wer + " in " + gruppe : wer, {
       body: "Neue Nachricht",
       icon: "/branding/icon-192.png",
@@ -35,7 +47,8 @@ self.addEventListener("push", (e) => {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const room = e.notification.data && e.notification.data.room;
-  const ziel = room ? "/#/rooms/" + encodeURIComponent(room) : "/";
+  const anruf = e.notification.data && e.notification.data.call;
+  const ziel = room ? "/#/rooms/" + encodeURIComponent(room) + (anruf ? "?action=call" : "") : "/";
   e.waitUntil((async () => {
     try { if (self.navigator.clearAppBadge) await self.navigator.clearAppBadge(); } catch (_) {}
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
