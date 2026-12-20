@@ -3,7 +3,11 @@
 // die App merkt sich nur die Kennung des angelegten Schluessels.
 (function () {
   var KEY = "whatsup_faceid";
-  var SPERRE_NACH_MS = 60 * 1000; // nach 1 Minute im Hintergrund wieder sperren
+  // Nach wie vielen Minuten im Hintergrund wieder sperren (jeder stellt das selbst ein)
+  function sperreNachMs() {
+    var m = parseInt(localStorage.getItem("whatsup_faceid_minuten") || "1", 10);
+    return (isNaN(m) ? 1 : m) * 60 * 1000;
+  }
   var weg = 0;
   var overlay = null;
 
@@ -72,7 +76,7 @@
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) weg = Date.now();
-    else if (weg && Date.now() - weg > SPERRE_NACH_MS) sperren();
+    else if (weg && Date.now() - weg >= sperreNachMs()) sperren();
   });
   if (document.body) sperren();
   else document.addEventListener("DOMContentLoaded", sperren);

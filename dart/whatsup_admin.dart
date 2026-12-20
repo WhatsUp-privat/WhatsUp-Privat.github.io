@@ -140,7 +140,21 @@ abstract class WhatsUpAdmin {
   static Widget faceIdTile(BuildContext context) => StatefulBuilder(
         builder: (context, setState) {
           final an = (html.window.localStorage['whatsup_faceid'] ?? '').isNotEmpty;
-          return SwitchListTile.adaptive(
+          final minuten = int.tryParse(
+                html.window.localStorage['whatsup_faceid_minuten'] ?? '',
+              ) ??
+              1;
+          const stufen = {
+            0: 'Sofort',
+            1: 'Nach 1 Minute',
+            15: 'Nach 15 Minuten',
+            60: 'Nach 1 Stunde',
+            240: 'Nach 4 Stunden',
+          };
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+          SwitchListTile.adaptive(
             secondary: const Icon(Icons.face_outlined),
             title: const Text('Mit Face ID sperren'),
             subtitle: const Text(
@@ -155,6 +169,37 @@ abstract class WhatsUpAdmin {
                 html.Event(ein ? 'whatsup-faceid-ein' : 'whatsup-faceid-aus'),
               );
             },
+          ),
+          if (an)
+            ListTile(
+              leading: const Icon(Icons.timer_outlined),
+              title: const Text('Sperren, wenn WhatsUp zu war'),
+              subtitle: Text(stufen[minuten] ?? 'Nach $minuten Minuten'),
+              onTap: () async {
+                final wahl = await showModalBottomSheet<int>(
+                  context: context,
+                  builder: (c) => SafeArea(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final e in stufen.entries)
+                          ListTile(
+                            title: Text(e.value),
+                            trailing: e.key == minuten
+                                ? const Icon(Icons.check)
+                                : null,
+                            onTap: () => Navigator.of(c).pop(e.key),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+                if (wahl == null) return;
+                html.window.localStorage['whatsup_faceid_minuten'] = '$wahl';
+                if (context.mounted) setState(() {});
+              },
+            ),
+            ],
           );
         },
       );
