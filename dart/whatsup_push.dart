@@ -24,7 +24,7 @@ abstract class WhatsUpPush {
     if (_busy || !client.isLogged()) return;
     final key = html.window.localStorage['whatsup_push_id'];
     if (key == null || key.isEmpty) return;
-    final doneKey = 'whatsup_pusher_${client.userID}_${client.deviceID}';
+    final doneKey = 'whatsup_pusher_v2_${client.userID}_${client.deviceID}';
     if (html.window.localStorage[doneKey] == key) return;
     _busy = true;
     try {
@@ -37,7 +37,6 @@ abstract class WhatsUpPush {
           lang: 'de',
           data: PusherData(
             url: Uri.parse(gateway),
-            format: 'event_id_only',
           ),
           kind: 'http',
         ),

@@ -7,11 +7,13 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
   const n = Number(d.unread) || 1;
   e.waitUntil((async () => {
-    await self.registration.showNotification("WhatsUp", {
-      body: n > 1 ? n + " neue Nachrichten" : "Neue Nachricht",
+    const wer = d.sender_name || "WhatsUp";
+    const gruppe = d.room_name && d.room_name !== d.sender_name ? d.room_name : null;
+    await self.registration.showNotification(gruppe ? wer + " in " + gruppe : wer, {
+      body: "Neue Nachricht",
       icon: "/branding/icon-192.png",
       badge: "/branding/icon-192.png",
-      tag: "whatsup",
+      tag: d.room_id || "whatsup",
       renotify: true,
       data: { room: d.room_id || null },
     });

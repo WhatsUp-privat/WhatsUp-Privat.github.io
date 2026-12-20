@@ -46,6 +46,9 @@ async function notify(n) {
   const payload = JSON.stringify({
     room_id: n.room_id || null,
     unread: (n.counts && n.counts.unread) || 1,
+    // Nur Namen, nie Nachrichtentext (der ist ohnehin verschluesselt)
+    sender_name: n.sender_display_name || null,
+    room_name: n.room_name || null,
   });
   for (const d of n.devices || []) {
     const sub = subs[d.pushkey];

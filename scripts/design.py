@@ -528,3 +528,11 @@ ersetze(
     "          prevContent!['membership'] == content['membership']);\n",
 )
 print("Profil-Aenderungen im Chat ausgeblendet.")
+
+# 26) Im Browser keine zweite Benachrichtigung von FluffyChat (unser Push-Dienst meldet schon, mit Namen)
+ersetze(
+    "lib/widgets/local_notifications_extension.dart",
+    "    final l10n = L10n.of(context);\n    final roomId = event.room.id;\n",
+    "    if (kIsWeb) return;\n    final l10n = L10n.of(context);\n    final roomId = event.room.id;\n",
+)
+print("Doppelte Benachrichtigung abgeschaltet.")
