@@ -413,3 +413,33 @@ for datei, titel, abschnitt in [
     t = t.replace(alt, alt + "        actions: [WhatsUpAdmin.helpButton('%s')],\n" % abschnitt)
     (src / datei).write_text(t)
 print("Hilfe-Knoepfe und Sicherheits-Ansicht angepasst.")
+
+# 18) Benachrichtigungen: fuer alle nur einfache Schalter mit Erklaerung
+ersetze(nv, "                    for (final category in pushCategories) ...[\n",
+        "                    for (final category in pushCategories.where((c) => c.rules.any((r) => WhatsUpAdmin.showRule(context, r.ruleId)))) ...[\n")
+ersetze(nv, "                      for (final rule in category.rules)\n",
+        "                      for (final rule in category.rules.where((r) => WhatsUpAdmin.showRule(context, r.ruleId)))\n")
+ersetze(nv, "                          title: Text(rule.getPushRuleName(L10n.of(context))),\n",
+        "                          title: Text(WhatsUpAdmin.ruleTitle(context, rule.ruleId) ?? rule.getPushRuleName(L10n.of(context))),\n")
+ersetze(nv, "subtitle: !WhatsUpAdmin.isAdminMode(context) ? null : Text.rich(",
+        "subtitle: !WhatsUpAdmin.isAdminMode(context) ? Text(WhatsUpAdmin.ruleHelp(rule.ruleId)) : Text.rich(")
+
+# 19) Einstellungen: Chat-Backup-Schalter nur im Admin-Modus (laeuft automatisch)
+ersetze("lib/pages/settings/settings_view.dart",
+        "            SwitchListTile.adaptive(\n              controlAffinity: ListTileControlAffinity.trailing,\n              value: controller.cryptoIdentityConnected == true,",
+        "            if (WhatsUpAdmin.isAdminMode(context))\n            SwitchListTile.adaptive(\n              controlAffinity: ListTileControlAffinity.trailing,\n              value: controller.cryptoIdentityConnected == true,")
+
+# 20) Suche: Server-Wahl und oeffentliche Raeume nur im Admin-Modus
+ch = "lib/pages/chat_list/chat_list_header.dart"
+ersetze(ch, "import '../../widgets/matrix.dart';\n",
+        "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_admin.dart';\n")
+ersetze(ch, "                        : TextButton.icon(\n                            onPressed: controller.setServer,",
+        "                        : !WhatsUpAdmin.isAdminMode(context)\n                        ? const SizedBox.shrink()\n                        : TextButton.icon(\n                            onPressed: controller.setServer,")
+cb = "lib/pages/chat_list/chat_list_body.dart"
+ersetze(cb, "import '../../widgets/matrix.dart';\n",
+        "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_admin.dart';\n")
+ersetze(cb, "                if (controller.isSearchMode) ...[\n                  SearchTitle(\n                    title: L10n.of(context).publicRooms,",
+        "                if (controller.isSearchMode) ...[\n                  if (WhatsUpAdmin.isAdminMode(context)) ...[\n                  SearchTitle(\n                    title: L10n.of(context).publicRooms,")
+ersetze(cb, "                  PublicRoomsHorizontalList(publicRooms: publicSpaces),\n",
+        "                  PublicRoomsHorizontalList(publicRooms: publicSpaces),\n                  ],\n")
+print("Einfache Ansicht fuer alle eingesetzt.")

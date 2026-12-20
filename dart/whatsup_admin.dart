@@ -36,6 +36,29 @@ abstract class WhatsUpAdmin {
         onPressed: () => html.window.location.href = '/hilfe/#$abschnitt',
       );
 
+  /// Einfache Benachrichtigungs-Schalter fuer alle: (Titel, Erklaerung).
+  static const Map<String, (String, String)> _einfacheRegeln = {
+    '.m.rule.master': ('Alles stummschalten',
+        'Wenn an, bekommst du gar keine Hinweise mehr.'),
+    '.m.rule.encrypted_room_one_to_one':
+        ('Einzelchats', 'Hinweis bei neuen Nachrichten von einer Person.'),
+    '.m.rule.encrypted':
+        ('Gruppen', 'Hinweis bei neuen Nachrichten in Gruppen.'),
+    '.m.rule.call': ('Anrufe', 'Hinweis, wenn dich jemand anruft.'),
+    '.m.rule.is_user_mention':
+        ('Erwähnungen', 'Hinweis, wenn dich jemand mit @ erwähnt.'),
+    '.m.rule.invite_for_me':
+        ('Einladungen', 'Hinweis, wenn dich jemand in eine Gruppe einlädt.'),
+  };
+
+  static bool showRule(BuildContext context, String ruleId) =>
+      isAdminMode(context) || _einfacheRegeln.containsKey(ruleId);
+
+  static String? ruleTitle(BuildContext context, String ruleId) =>
+      isAdminMode(context) ? null : _einfacheRegeln[ruleId]?.$1;
+
+  static String ruleHelp(String ruleId) => _einfacheRegeln[ruleId]?.$2 ?? '';
+
   static Widget settingsTile(BuildContext context) {
     if (!isAdmin(context)) return const SizedBox.shrink();
     return ValueListenableBuilder<bool>(
