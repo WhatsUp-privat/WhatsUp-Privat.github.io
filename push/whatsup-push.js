@@ -90,4 +90,17 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 2500); });
   else setTimeout(start, 2500);
+
+  // Zahl am App-Symbol loeschen, sobald WhatsUp offen ist
+  function abzeichenWeg() {
+    if (document.hidden) return;
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {}
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration("/push/").then(function (reg) {
+        if (reg && reg.getNotifications) reg.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); });
+      }).catch(function () {});
+    }
+  }
+  abzeichenWeg();
+  document.addEventListener("visibilitychange", abzeichenWeg);
 })();

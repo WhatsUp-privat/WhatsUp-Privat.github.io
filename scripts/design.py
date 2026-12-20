@@ -517,3 +517,14 @@ ersetze(
     "    if (!room.encrypted || room.encrypted) return 0;\n",
 )
 print("Vertrauens-Dialoge abgeschaltet.")
+
+# 25) Chats: "hat das Profilbild/den Namen geaendert" nicht anzeigen
+ersetze(
+    "lib/utils/matrix_sdk_extensions/filtered_timeline_extension.dart",
+    "      type.startsWith('m.key.verification.');\n",
+    "      type.startsWith('m.key.verification.') ||\n"
+    "      (type == EventTypes.RoomMember &&\n"
+    "          prevContent != null &&\n"
+    "          prevContent!['membership'] == content['membership']);\n",
+)
+print("Profil-Aenderungen im Chat ausgeblendet.")
