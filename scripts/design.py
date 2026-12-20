@@ -1078,3 +1078,14 @@ print("Abstand unter Reglern eingesetzt.")
 ersetze("lib/l10n/intl_de.arb", '"inviteContact": "Kontakt einladen",', '"inviteContact": "Freunde einladen",')
 ersetze("lib/l10n/intl_de.arb", '"shareInviteLink": "Einladungslink teilen",', '"shareInviteLink": "Freunde einladen",')
 print("Menuepunkt Freunde einladen benannt.")
+
+# 42) QR-Code fuehrt zum WhatsUp-Chat statt zu matrix.to
+_q = src / "lib/widgets/qr_code_viewer.dart"
+_t = _q.read_text()
+_alt = "'https://matrix.to/#/$content'"
+if _t.count(_alt) < 1:
+    sys.exit("QR-Code-Stelle nicht gefunden")
+_t = _t.replace(_alt, "(content.startsWith('@') ? WhatsUpAdmin.chatLink(content) : 'https://matrix.to/#/$content')")
+_t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+_q.write_text(_t)
+print("QR-Code auf WhatsUp-Link umgestellt.")
