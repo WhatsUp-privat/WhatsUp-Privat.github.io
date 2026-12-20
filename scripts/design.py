@@ -475,6 +475,20 @@ ersetze(
     "          profiles.insert(0, Profile(userId: whatsupId, displayName: p.displayname, avatarUrl: p.avatarUrl));\n"
     "        } catch (_) {}\n"
     "      }\n"
+    "    }\n"
+    "    // Alle, die WhatsUp nutzen, stehen im unsichtbaren Verzeichnis-Raum: dort per Name suchen\n"
+    "    final whatsupTerm = searchTerm.trim().toLowerCase();\n"
+    "    for (final dir in Matrix.of(context).client.rooms.where((r) => r.canonicalAlias.startsWith('#alle:'))) {\n"
+    "      try {\n"
+    "        final members = await dir.requestParticipants();\n"
+    "        for (final m in members) {\n"
+    "          if (m.id == Matrix.of(context).client.userID) continue;\n"
+    "          final name = (m.displayName ?? '').toLowerCase();\n"
+    "          if (!name.contains(whatsupTerm) && !m.id.toLowerCase().contains(whatsupTerm)) continue;\n"
+    "          if (profiles.any((p) => p.userId == m.id)) continue;\n"
+    "          profiles.add(Profile(userId: m.id, displayName: m.displayName, avatarUrl: m.avatarUrl));\n"
+    "        }\n"
+    "      } catch (_) {}\n"
     "    }\n",
 )
 print("Personen-Suche per einfachem Namen eingesetzt.")
