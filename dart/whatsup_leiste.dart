@@ -237,7 +237,9 @@ class _GesamtZahl extends StatelessWidget {
       builder: (context, _) {
         var n = 0;
         for (final r in client.rooms) {
-          if (r.membership.name == 'join') n += r.notificationCount;
+          if (r.membership.name != 'join' || r.isSpace) continue;
+          if (WhatsUpAdmin.hideInList(context, r)) continue;
+          n += r.notificationCount;
         }
         if (n == 0) return const SizedBox.shrink();
         final text = n > 99 ? '99+' : '$n';
