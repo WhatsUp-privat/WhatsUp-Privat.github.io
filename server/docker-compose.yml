@@ -9,6 +9,12 @@ services:
     environment:
       TUWUNEL_CONFIG: /etc/tuwunel/tuwunel.toml
 
+  push:
+    build: ./push
+    restart: unless-stopped
+    volumes:
+      - push_data:/data
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -22,3 +28,4 @@ services:
 volumes:
   db:
   caddy_data:
+  push_data:

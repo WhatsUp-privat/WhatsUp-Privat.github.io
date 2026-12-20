@@ -1,0 +1,6 @@
+{
+  "name": "whatsup-push",
+  "private": true,
+  "description": "Matrix-Push-Gateway fuer WhatsUp: leitet Benachrichtigungen per Web Push an die Handys weiter",
+  "dependencies": { "web-push": "^3.6.7" }
+}

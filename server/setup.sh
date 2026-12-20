@@ -17,7 +17,7 @@ fi
 
 sed "s/__DOMAIN__/$DOMAIN/g" tuwunel.toml.template > tuwunel.toml
 sed "s/__DOMAIN__/$DOMAIN/g" Caddyfile.template > Caddyfile
-docker compose up -d
+docker compose up -d --build --remove-orphans
 
 echo
 echo "Fertig. Server: https://$DOMAIN"

@@ -1,0 +1,34 @@
+// WhatsUp: zeigt Benachrichtigungen an, auch wenn die App geschlossen ist.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  const n = Number(d.unread) || 1;
+  e.waitUntil((async () => {
+    await self.registration.showNotification("WhatsUp", {
+      body: n > 1 ? n + " neue Nachrichten" : "Neue Nachricht",
+      icon: "/branding/icon-192.png",
+      badge: "/branding/icon-192.png",
+      tag: "whatsup",
+      renotify: true,
+      data: { room: d.room_id || null },
+    });
+    try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (_) {}
+  })());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const room = e.notification.data && e.notification.data.room;
+  const ziel = room ? "/#/rooms/" + encodeURIComponent(room) : "/";
+  e.waitUntil((async () => {
+    try { if (self.navigator.clearAppBadge) await self.navigator.clearAppBadge(); } catch (_) {}
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const w of wins) {
+      if ("focus" in w) { try { await w.navigate(ziel); } catch (_) {} return w.focus(); }
+    }
+    return self.clients.openWindow(ziel);
+  })());
+});

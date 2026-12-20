@@ -1,4 +1,12 @@
 __DOMAIN__ {
     header /.well-known/matrix/* Access-Control-Allow-Origin "*"
-    reverse_proxy tuwunel:8008
+    handle /push/* {
+        reverse_proxy push:8080
+    }
+    handle /_matrix/push/* {
+        reverse_proxy push:8080
+    }
+    handle {
+        reverse_proxy tuwunel:8008
+    }
 }

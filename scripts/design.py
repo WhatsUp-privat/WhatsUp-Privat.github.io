@@ -183,3 +183,19 @@ ersetze(
     "https://whatsup-privat.github.io/hilfe/",
 )
 print("Design eingesetzt.")
+
+# 6) Benachrichtigungen: Geraet beim Server anmelden
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "dart" / "whatsup_push.dart",
+            src / "lib" / "utils" / "whatsup_push.dart")
+ersetze(
+    "lib/pages/chat_list/chat_list.dart",
+    "import '../../widgets/matrix.dart';\n",
+    "import '../../widgets/matrix.dart';\nimport '../../utils/whatsup_push.dart';\n",
+)
+ersetze(
+    "lib/pages/chat_list/chat_list.dart",
+    "        Matrix.of(context).backgroundPush?.setupPush(context);\n",
+    "        Matrix.of(context).backgroundPush?.setupPush(context);\n"
+    "        WhatsUpPush.start(Matrix.of(context).client);\n",
+)
+print("Push-Anmeldung eingesetzt.")
