@@ -357,3 +357,22 @@ _t = _r.read_text()
 _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_backup.dart';\nimport ", 1)
 _r.write_text(_t)
 print("Automatische Verschluesselungs-Einrichtung eingesetzt.")
+
+# 14) Feine Karbon-Struktur ueber der ganzen App (wie sQueeze)
+shutil.copy(pathlib.Path(__file__).resolve().parent.parent / "branding" / "carbon.png",
+            src / "assets" / "whatsup_carbon.png")
+ersetze(
+    "lib/widgets/fluffy_chat_app.dart",
+    "              child: testWidget ?? child ?? const SizedBox.shrink(),\n",
+    "              child: Container(\n"
+    "                foregroundDecoration: const BoxDecoration(\n"
+    "                  image: DecorationImage(\n"
+    "                    image: AssetImage('assets/whatsup_carbon.png'),\n"
+    "                    repeat: ImageRepeat.repeat,\n"
+    "                    scale: 2,\n"
+    "                  ),\n"
+    "                ),\n"
+    "                child: testWidget ?? child ?? const SizedBox.shrink(),\n"
+    "              ),\n",
+)
+print("Karbon-Struktur eingesetzt.")
