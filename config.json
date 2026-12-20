@@ -1,18 +1,21 @@
 {
-  "defaultHomeserver": 0,
-  "homeserverList": ["5-222-12-174.sslip.io"],
-  "allowCustomHomeservers": false,
-  "featuredCommunities": {
-    "openAsDefault": false,
-    "spaces": [],
-    "rooms": [],
-    "servers": []
-  },
-  "hashRouter": {
-    "enabled": true,
-    "basename": "/"
-  },
-  "features": {
-    "emailNotifications": false
-  }
+  "applicationName": "WhatsUp",
+  "defaultHomeserver": "5-222-12-174.sslip.io",
+  "presetHomeserver": "5-222-12-174.sslip.io",
+  "welcomeText": "Willkommen bei WhatsUp. Neu hier? Dann öffne zuerst deinen Einladungslink.",
+  "privacyUrl": "https://whatsup-privat.github.io/einladung/",
+  "renderHtml": true,
+  "hideUnknownEvents": true,
+  "separateChatTypes": false,
+  "autoplayImages": true,
+  "sendTypingNotifications": true,
+  "sendPublicReadReceipts": true,
+  "swipeRightToLeftToReply": true,
+  "sendOnEnter": false,
+  "showPresences": true,
+  "displayNavigationRail": false,
+  "experimentalVoip": false,
+  "shareKeysWith": "all",
+  "colorSchemeSeedInt": 4285369343,
+  "enableSoftLogout": false
 }
