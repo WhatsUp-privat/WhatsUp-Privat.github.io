@@ -5,7 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # jeden Montag neu bauen, damit Sicherheitsupdates von Element ankommen
     - cron: "0 4 * * 1"
 
 permissions:
@@ -23,16 +22,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Neueste Element-Web-Version herunterladen
+      - name: Cinny herunterladen
         env:
-          GH_TOKEN: ${{ github.token }}
+          CINNY_VERSION: v5.0.3   # Farben in branding/whatsup.css passen zu genau dieser Version
         run: |
           set -euo pipefail
-          TAG=$(gh api repos/element-hq/element-web/releases/latest --jq .tag_name)
-          echo "Element Web $TAG"
-          curl -fsSL -o element.tar.gz "https://github.com/element-hq/element-web/releases/download/${TAG}/element-${TAG}.tar.gz"
+          curl -fsSL -o cinny.tar.gz "https://github.com/cinnyapp/cinny/releases/download/${CINNY_VERSION}/cinny-${CINNY_VERSION}.tar.gz"
           mkdir site
-          tar -xzf element.tar.gz -C site --strip-components=1
+          tar -xzf cinny.tar.gz -C site --strip-components=1
 
       - name: WhatsUp-Anpassungen einspielen
         run: |
@@ -40,23 +37,22 @@ jobs:
           cp config.json site/config.json
           mkdir -p site/branding
           cp branding/* site/branding/
-          # Titel und Symbole
+          # Titel, Farben, Symbole
           sed -i 's|<title>[^<]*</title>|<title>WhatsUp</title>|' site/index.html
           sed -i 's|<meta name="theme-color"[^>]*>|<meta name="theme-color" content="#0a0b0f">|' site/index.html
           sed -i 's|<meta name="apple-mobile-web-app-title"[^>]*>|<meta name="apple-mobile-web-app-title" content="WhatsUp">|' site/index.html
           sed -i 's|<meta name="application-name"[^>]*>|<meta name="application-name" content="WhatsUp">|' site/index.html
-          sed -i 's|<link rel="apple-touch-icon"[^>]*>|<link rel="apple-touch-icon" sizes="180x180" href="branding/icon-180.png">|g' site/index.html
-          sed -i 's|<link rel="icon"[^>]*>|<link rel="icon" type="image/png" href="branding/icon-32.png">|g' site/index.html
-          sed -i 's|<link rel="shortcut icon"[^>]*>|<link rel="icon" type="image/png" href="branding/icon-32.png">|g' site/index.html
+          sed -i 's|<link rel="apple-touch-icon"[^>]*>||g' site/index.html
+          sed -i 's|<link rel="icon"[^>]*>||g; s|<link rel="shortcut icon"[^>]*>||g' site/index.html
+          sed -i 's|</head>|<link rel="apple-touch-icon" sizes="180x180" href="/branding/icon-180.png"><link rel="icon" type="image/png" href="/branding/icon-32.png"><link rel="stylesheet" href="/branding/whatsup.css"></head>|' site/index.html
           # App-Manifest fuer "Zum Home-Bildschirm"
           jq '.name="WhatsUp" | .short_name="WhatsUp" | .theme_color="#0a0b0f" | .background_color="#0a0b0f"
-              | .icons=[{"src":"branding/icon-192.png","sizes":"192x192","type":"image/png"},
-                        {"src":"branding/icon-512.png","sizes":"512x512","type":"image/png"},
-                        {"src":"branding/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]' \
+              | .icons=[{"src":"/branding/icon-192.png","sizes":"192x192","type":"image/png"},
+                        {"src":"/branding/icon-512.png","sizes":"512x512","type":"image/png"},
+                        {"src":"/branding/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]' \
              site/manifest.json > manifest.tmp && mv manifest.tmp site/manifest.json
-          cp branding/icon-32.png site/favicon.ico 2>/dev/null || true
-          # eigene Handy-Anpassungen einbinden
-          sed -i 's|</head>|<link rel="stylesheet" href="branding/whatsup.css"></head>|' site/index.html
+          python3 scripts/rebrand.py site
+          rm -f site/netlify.toml
           touch site/.nojekyll
 
       - uses: actions/configure-pages@v5
