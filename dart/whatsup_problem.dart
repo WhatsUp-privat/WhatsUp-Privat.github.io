@@ -14,39 +14,86 @@ class WhatsUpProblem {
         onTap: () => melden(context),
       );
 
+  static const _raumKey = 'de.whatsup.problemraum';
+  static const _ordner = 'u.🛠️ Probleme';
+  static String _pat(Client c) => '@patmo:${c.userID!.domain}';
+
+  /// Eigener Problem-Chat pro Person ("🛠️ Problem: Name"), verschluesselt.
+  static Future<Room> _raum(Client client) async {
+    final pat = _pat(client);
+    final alt = client.accountData[_raumKey]?.content['room_id'];
+    if (alt is String) {
+      final r = client.getRoomById(alt);
+      if (r != null && r.membership == Membership.join) return r;
+    }
+    final profil = await client.fetchOwnProfile();
+    final name = profil.displayName ?? client.userID!.localpart ?? 'Unbekannt';
+    final roomId = await client.createRoom(
+      invite: [pat],
+      name: '🛠️ Problem: $name',
+      topic: 'Problem-Meldungen an Pat',
+      preset: CreateRoomPreset.privateChat,
+      initialState: [
+        StateEvent(
+          type: EventTypes.Encryption,
+          stateKey: '',
+          content: {'algorithm': AlgorithmTypes.megolmV1AesSha2},
+        ),
+      ],
+    );
+    await client.setAccountData(client.userID!, _raumKey, {'room_id': roomId});
+    if (client.getRoomById(roomId) == null) {
+      await client.waitForRoomInSync(roomId, join: true);
+    }
+    return client.getRoomById(roomId)!;
+  }
+
+  /// Schickt eine Meldung in den Problem-Chat. true = geklappt.
+  static Future<bool> senden(Client client, String nachricht) async {
+    try {
+      if (client.userID == _pat(client)) return true;
+      final raum = await _raum(client);
+      await raum.sendTextEvent(nachricht);
+      return true;
+    } catch (e) {
+      Logs().w('WhatsUp Problem', e);
+      return false;
+    }
+  }
+
+  /// Nur bei Pat: Problem-Chats automatisch annehmen und in Ordner "Probleme" legen.
+  static bool _laeuft = false;
+  static void adminStart(Client client) {
+    if (_laeuft || client.userID != _pat(client)) return;
+    _laeuft = true;
+    client.onSync.stream.listen((_) => _pruefen(client));
+    _pruefen(client);
+  }
+
+  static Future<void> _pruefen(Client client) async {
+    for (final r in client.rooms.toList()) {
+      if (!(r.name.startsWith('🛠️ Problem'))) continue;
+      try {
+        if (r.membership == Membership.invite) {
+          await r.join();
+        } else if (r.membership == Membership.join && !r.tags.containsKey(_ordner)) {
+          await r.addTag(_ordner);
+        }
+      } catch (_) {}
+    }
+  }
+
   static Future<void> melden(BuildContext context) async {
     final client = Matrix.of(context).client;
-    final pat = '@patmo:${client.userID!.domain}';
     final eingabe = await Navigator.of(context).push<String>(
       MaterialPageRoute(builder: (_) => const _ProblemSeite()),
     );
     if (eingabe == null || eingabe.trim().isEmpty || !context.mounted) return;
-    var erfolg = false;
-    try {
-      final nachricht = '🛠️ Problem gemeldet:\n\n${eingabe.trim()}\n\n'
-          '— App-Version $buildVersion\n— ${html.window.navigator.userAgent}';
-      if (client.userID == pat) {
-        erfolg = true;
-      } else {
-        // Bestehenden Chat mit Pat nehmen (auch wenn er nicht als Direktchat markiert ist)
-        Room? room;
-        for (final r in client.rooms) {
-          if (r.membership != Membership.join) continue;
-          if ((r.summary.mJoinedMemberCount ?? 0) > 2) continue;
-          if (r.directChatMatrixID == pat ||
-              r.getParticipants().any((u) => u.id == pat)) {
-            room = r;
-            break;
-          }
-        }
-        room ??= client.getRoomById(
-          await client.startDirectChat(pat, enableEncryption: true),
-        );
-        if (room == null) throw Exception('kein Raum');
-        await room.sendTextEvent(nachricht);
-        erfolg = true;
-      }
-    } catch (_) {}
+    final erfolg = await senden(
+      client,
+      '🛠️ Problem gemeldet:\n\n${eingabe.trim()}\n\n'
+      '— App-Version $buildVersion\n— ${html.window.navigator.userAgent}',
+    );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

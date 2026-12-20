@@ -8,6 +8,7 @@ import 'package:matrix/matrix.dart' as sdk;
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_html/html.dart' as html;
 import 'whatsup_version.dart';
+import 'whatsup_problem.dart';
 
 abstract class WhatsUpAdmin {
   static const Set<String> admins = {'@patmo:5-222-12-174.sslip.io'};
@@ -185,6 +186,7 @@ abstract class WhatsUpAdmin {
   static bool _sichtListener = false;
 
   static void applyPresence(Client client) {
+    WhatsUpProblem.adminStart(client);
     if (client.userID?.localpart == 'patmo') {
       html.window.localStorage['whatsup_admin_geraet'] = '1';
     }
