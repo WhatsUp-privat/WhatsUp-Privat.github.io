@@ -1431,3 +1431,23 @@ ersetze("lib/pages/chat_list/client_chooser_button.dart",
         "      PopupMenuItem(\n        value: SettingsAction.invite,",
         "      if (WhatsUpAdmin.isAdmin(context))\n      PopupMenuItem(\n        value: SettingsAction.invite,")
 print("Einladen nur Pat.")
+
+# 61: Haken (gesendet/gelesen) auch in der Chatliste bei der letzten eigenen Nachricht (wie WhatsApp)
+ersetze("lib/pages/chat_list/chat_list_item.dart",
+        "                    const SizedBox(width: 4),\n                  ],\n                  AnimatedSize(\n",
+        "                    const SizedBox(width: 4),\n                  ],\n"
+        "                  if (typingText.isEmpty &&\n"
+        "                      ownMessage &&\n"
+        "                      lastEvent != null &&\n"
+        "                      lastEvent.status.isSent)\n"
+        "                    Padding(\n"
+        "                      padding: const EdgeInsets.only(right: 4.0),\n"
+        "                      child: WhatsUpAdmin.ticks(context, lastEvent),\n"
+        "                    ),\n"
+        "                  AnimatedSize(\n")
+_m = src / "lib/pages/chat_list/chat_list_item.dart"
+_t = _m.read_text()
+if "whatsup_admin.dart" not in _t:
+    _t = _t.replace("import ", "import 'package:fluffychat/utils/whatsup_admin.dart';\nimport ", 1)
+    _m.write_text(_t)
+print("Haken in der Chatliste.")
