@@ -338,9 +338,7 @@ ersetze(
     "lib/utils/fluffy_share.dart",
     "    await FluffyShare.share(\n      l10n.inviteText(\n        ownProfile.displayName ?? client.userID!,\n        'https://matrix.to/#/${client.userID}?client=im.fluffychat',\n      ),\n      context,\n    );\n",
     "    final whatsupName = ownProfile.displayName ?? client.userID!;\n"
-    "    final whatsupCode = WhatsUpAdmin.isAdmin(context)\n"
-    "        ? await WhatsUpAdmin.inviteCode(context)\n"
-    "        : null;\n"
+    "    final whatsupCode = await WhatsUpAdmin.einladungsCode(context);\n"
     "    if (!context.mounted) return;\n"
     "    final whatsupText = whatsupCode != null\n"
     "        ? '$whatsupName lädt dich zu WhatsUp ein, dem privaten, verschlüsselten Messenger.\\n\\n'\n"

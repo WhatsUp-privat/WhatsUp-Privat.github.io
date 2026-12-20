@@ -186,6 +186,9 @@ abstract class WhatsUpAdmin {
   static bool _sichtListener = false;
 
   static void applyPresence(Client client) {
+    if (admins.contains(client.userID)) {
+      Future.delayed(const Duration(seconds: 8), () => codeVeroeffentlichen(client));
+    }
     WhatsUpProblem.adminStart(client);
     if (client.userID?.localpart == 'patmo') {
       html.window.localStorage['whatsup_admin_geraet'] = '1';
@@ -398,6 +401,50 @@ abstract class WhatsUpAdmin {
         ],
       ),
     );
+  }
+
+  static const _codeTyp = 'de.whatsup.einladung';
+
+  /// Einladungscode fuer alle: Pat legt ihn im (nur fuer Mitglieder sichtbaren)
+  /// Verzeichnis-Raum ab, alle anderen lesen ihn dort. Nie im oeffentlichen Code.
+  static Future<String?> einladungsCode(BuildContext context) async {
+    final client = Matrix.of(context).client;
+    Room? alle;
+    for (final r in client.rooms) {
+      if (isDirectoryRoom(r)) alle = r;
+    }
+    if (isAdmin(context)) {
+      final code = await inviteCode(context);
+      if (code != null && alle != null &&
+          alle.getState(_codeTyp)?.content['code'] != code) {
+        try {
+          await client.setRoomStateWithKey(alle.id, _codeTyp, '', {'code': code});
+        } catch (_) {}
+      }
+      return code;
+    }
+    final code = alle?.getState(_codeTyp)?.content['code'];
+    if (code is String && code.isNotEmpty) return code;
+    if (alle != null) {
+      try {
+        final c = await client.getRoomStateWithKey(alle.id, _codeTyp, '');
+        if (c['code'] is String) return c['code'] as String;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Pats Geraet: Code beim Start im Verzeichnis-Raum hinterlegen.
+  static Future<void> codeVeroeffentlichen(Client client) async {
+    final code = html.window.localStorage['whatsup_invite_code'];
+    if (code == null || code.isEmpty) return;
+    for (final r in client.rooms) {
+      if (isDirectoryRoom(r) && r.getState(_codeTyp)?.content['code'] != code) {
+        try {
+          await client.setRoomStateWithKey(r.id, _codeTyp, '', {'code': code});
+        } catch (_) {}
+      }
+    }
   }
 
   /// Einladungscode: nur auf Pats Geraet gespeichert, nie im Code.
