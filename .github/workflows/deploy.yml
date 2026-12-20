@@ -32,6 +32,8 @@ jobs:
           tar -xzf fc.tar.gz -C site --strip-components=2
           find site -name '*.map' -delete
 
+      - name: ImageMagick installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
       - name: WhatsUp-Anpassungen einspielen
         run: |
           set -euo pipefail
